@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#121010" />
+  <title>Checkout — Forno Nero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="checkout-page">
+  <header class="nav">
+    <a href="index.html" class="logo"><span class="logo-mark">F.</span>Forno <span>Nero</span></a>
+    <a href="index.html#menu" class="back-link">← Back to menu</a>
+  </header>
+
+  <main class="checkout" id="checkout">
+    <div class="co-main">
+      <p class="kicker">Checkout</p>
+      <h1>Almost <span class="red">there.</span></h1>
+
+      <form id="coForm" novalidate>
+        <!-- 1. Pickup or delivery -->
+        <fieldset class="co-step">
+          <legend><span class="step-num">1</span>How do you want it?</legend>
+          <div class="choice-grid">
+            <label class="choice">
+              <input type="radio" name="mode" value="pickup" checked />
+              <span class="choice-body">
+                <strong>Pickup</strong>
+                <small>Ready in about 20 min · 12 Oven Street</small>
+                <em>Free</em>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="mode" value="delivery" />
+              <span class="choice-body">
+                <strong>Delivery</strong>
+                <small>About 35 min · within 3 km</small>
+                <em id="deliveryFeeLabel">€2.50 · free over €30</em>
+              </span>
+            </label>
+          </div>
+
+          <div class="field-grid" id="addressFields" hidden>
+            <div class="field span-2">
+              <label for="street">Street and number</label>
+              <input id="street" name="street" autocomplete="street-address" placeholder="e.g. Via Roma 12" />
+              <p class="error" data-for="street"></p>
+            </div>
+            <div class="field">
+              <label for="postcode">Postcode</label>
+              <input id="postcode" name="postcode" autocomplete="postal-code" inputmode="text" />
+              <p class="error" data-for="postcode"></p>
+            </div>
+            <div class="field">
+              <label for="city">City</label>
+              <input id="city" name="city" autocomplete="address-level2" />
+              <p class="error" data-for="city"></p>
+            </div>
+            <div class="field span-2">
+              <label for="riderNote">Note for the rider <span class="opt">optional</span></label>
+              <input id="riderNote" name="riderNote" placeholder="Floor, door code, ring twice…" />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 2. When -->
+        <fieldset class="co-step">
+          <legend><span class="step-num">2</span>When?</legend>
+          <div class="choice-grid">
+            <label class="choice" id="asapChoice">
+              <input type="radio" name="when" value="asap" checked />
+              <span class="choice-body">
+                <strong>As soon as possible</strong>
+                <small id="asapLabel">About 20 min</small>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="when" value="later" />
+              <span class="choice-body">
+                <strong>Schedule</strong>
+                <small id="scheduleLabel">Pick a time slot</small>
+              </span>
+            </label>
+          </div>
+          <div class="field" id="slotField" hidden>
+            <label for="slot">Time slot</label>
+            <select id="slot" name="slot"></select>
+            <p class="error" data-for="slot"></p>
+          </div>
+        </fieldset>
+
+        <!-- 3. Contact -->
+        <fieldset class="co-step">
+          <legend><span class="step-num">3</span>Your details</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" autocomplete="name" />
+              <p class="error" data-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="We'll call if something's up" />
+              <p class="error" data-for="phone"></p>
+            </div>
+            <div class="field span-2">
+              <label for="email">Email <span class="opt">optional, for your receipt</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" />
+              <p class="error" data-for="email"></p>
+            </div>
+            <div class="field span-2">
+              <label for="kitchenNote">Note for the kitchen <span class="opt">optional</span></label>
+              <textarea id="kitchenNote" name="kitchenNote" rows="2" placeholder="Allergies, extra crispy, cut in 8…"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 4. Tip -->
+        <fieldset class="co-step">
+          <legend><span class="step-num">4</span>Tip the team <span class="opt">optional</span></legend>
+          <div class="tip-row" id="tipRow">
+            <label class="tip"><input type="radio" name="tip" value="0" checked /><span>No tip</span></label>
+            <label class="tip"><input type="radio" name="tip" value="5" /><span>5%</span></label>
+            <label class="tip"><input type="radio" name="tip" value="10" /><span>10%</span></label>
+            <label class="tip"><input type="radio" name="tip" value="15" /><span>15%</span></label>
+          </div>
+        </fieldset>
+
+        <!-- 5. Payment -->
+        <fieldset class="co-step">
+          <legend><span class="step-num">5</span>Payment</legend>
+          <div class="choice-grid one-col">
+            <label class="choice">
+              <input type="radio" name="pay" value="on-arrival" checked />
+              <span class="choice-body">
+                <strong id="payOnArrivalTitle">Pay at pickup</strong>
+                <small>Cash or card when you get your pizza</small>
+              </span>
+            </label>
+            <label class="choice is-disabled">
+              <input type="radio" name="pay" value="online" disabled />
+              <span class="choice-body">
+                <strong>Pay online with card</strong>
+                <small>Coming soon</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <!-- Order summary -->
+    <aside class="co-summary">
+      <div class="co-summary-inner">
+        <h2>Your order</h2>
+        <ul class="co-items" id="coItems"></ul>
+        <div class="co-empty" id="coEmpty" hidden>
+          <p>Your order is empty.</p>
+          <a href="index.html#menu" class="btn btn-red btn-sm">Pick a pizza</a>
+        </div>
+        <dl class="co-totals">
+          <div><dt>Subtotal</dt><dd id="tSubtotal">€0.00</dd></div>
+          <div id="tDeliveryRow" hidden><dt>Delivery</dt><dd id="tDelivery">€2.50</dd></div>
+          <div id="tTipRow" hidden><dt>Tip</dt><dd id="tTip">€0.00</dd></div>
+          <div class="grand"><dt>Total</dt><dd id="tTotal">€0.00</dd></div>
+        </dl>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button type="submit" form="coForm" class="btn btn-red btn-block" id="placeBtn">Place order</button>
+        <p class="co-note">Demo checkout: no payment is taken and no order is sent to the restaurant.</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Confirmation -->
+  <section class="co-done" id="coDone" hidden aria-live="polite">
+    <div class="done-card">
+      <div class="done-check" aria-hidden="true">✓</div>
+      <p class="kicker">Order confirmed</p>
+      <h1>Grazie, <span class="red" id="doneName">friend</span>!</h1>
+      <p class="done-lede" id="doneLede"></p>
+      <dl class="done-meta">
+        <div><dt>Order</dt><dd id="doneNumber"></dd></div>
+        <div><dt id="doneWhenLabel">Ready</dt><dd id="doneWhen"></dd></div>
+        <div><dt id="doneWhereLabel">Pickup at</dt><dd id="doneWhere"></dd></div>
+        <div><dt>Total</dt><dd id="doneTotal"></dd></div>
+      </dl>
+      <ul class="done-items" id="doneItems"></ul>
+      <a href="index.html" class="btn btn-red">Back to Forno Nero</a>
+      <p class="co-note">This was a demo order. Nothing was charged or sent.</p>
+    </div>
+  </section>
+
+  <script src="checkout.js"></script>
+</body>
+</html>

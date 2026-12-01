@@ -1,64 +1,29 @@
 /* =========================================================
    Forno Nero: landing page + pizza builder
+   (pizza-art.js draws the dough, sauces and toppings)
    ========================================================= */
 
 // ---------- Data ----------
-const BASE_PRICE = 11;
-const TOPPING_PRICE = 1.5; // charged once per topping type
+const BASE_PRICE = 12; // 12" hand-stretched pizza, sauce included
 
 const SAUCES = {
-  marinara: { name: "Marinara", color: "#b8261d", dark: "#8f1a13" },
-  garlic: { name: "Garlic cream", color: "#f3e7cf", dark: "#e2d2b1" },
-  pesto: { name: "Basil pesto", color: "#4d7a2a", dark: "#355a1a" },
-  bbq: { name: "Smoky BBQ", color: "#6e2a12", dark: "#4b1a09" },
+  marinara: { name: "Marinara", color: "#c8321f", dark: "#8f1a10" },
+  garlic: { name: "Garlic cream", color: "#fbf7ee", dark: "#d8c9aa" },
+  pesto: { name: "Basil pesto", color: "#5f8a2c", dark: "#2f4d14" },
+  bbq: { name: "Smoky BBQ", color: "#7a3015", dark: "#3e1506" },
 };
 
-// Each topping: display name, size on pizza (% of pizza width), pieces per tap, SVG art (100x100)
+// size = % of pizza width, scatter = pieces per tap, price = charged once per topping
+// Each topping is a real photo cut-out in images/toppings/<id>.png
 const TOPPINGS = {
-  pepperoni: {
-    name: "Pepperoni", size: 11, scatter: 7,
-    svg: `<circle cx="50" cy="50" r="46" fill="#9e1f17"/><circle cx="50" cy="50" r="40" fill="#c4372a"/>
-      <circle cx="36" cy="38" r="5" fill="#e8806f" opacity=".7"/><circle cx="62" cy="58" r="6" fill="#e8806f" opacity=".6"/>
-      <circle cx="58" cy="32" r="3.5" fill="#8a1a12"/><circle cx="40" cy="64" r="4" fill="#8a1a12"/><circle cx="70" cy="42" r="3" fill="#8a1a12"/>`,
-  },
-  mozzarella: {
-    name: "Mozzarella", size: 13, scatter: 7,
-    svg: `<path d="M50 6c18 0 30 9 38 22 9 15 6 34-6 46-12 13-30 21-46 16C19 85 7 70 6 52 5 34 14 18 28 11c7-3 14-5 22-5z" fill="#fbf6e9"/>
-      <path d="M30 30c8-6 22-8 32-2" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
-      <ellipse cx="62" cy="62" rx="12" ry="8" fill="#f0e3c4" opacity=".7"/>`,
-  },
-  mushroom: {
-    name: "Mushrooms", size: 11, scatter: 6,
-    svg: `<path d="M10 52c0-24 18-40 40-40s40 16 40 40c0 5-4 8-9 8H19c-5 0-9-3-9-8z" fill="#cfa47a"/>
-      <path d="M18 50c2-18 16-30 32-30s30 12 32 30" stroke="#e6c8a4" stroke-width="5" fill="none"/>
-      <path d="M38 60h24l-3 26c0 4-4 6-9 6s-9-2-9-6z" fill="#e8d3b8"/><path d="M38 60h24" stroke="#8f6440" stroke-width="3"/>`,
-  },
-  basil: {
-    name: "Fresh basil", size: 12, scatter: 5,
-    svg: `<path d="M50 94C20 80 8 50 20 22 26 10 40 4 50 6c10-2 24 4 30 16 12 28 0 58-30 72z" fill="#3f8a2f"/>
-      <path d="M50 92V12" stroke="#2b6b20" stroke-width="3"/><path d="M50 40l-16-10M50 56l-20-10M50 40l16-10M50 56l20-10M50 72l-14-8M50 72l14-8" stroke="#2b6b20" stroke-width="2"/>
-      <path d="M30 24c6-8 14-12 20-12" stroke="#6bb555" stroke-width="3" fill="none" opacity=".7"/>`,
-  },
-  olives: {
-    name: "Black olives", size: 7.5, scatter: 9,
-    svg: `<circle cx="50" cy="50" r="33" fill="none" stroke="#232020" stroke-width="26"/>
-      <path d="M28 34a28 28 0 0 1 18-14" stroke="#5c5752" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  },
-  onion: {
-    name: "Red onion", size: 11, scatter: 6,
-    svg: `<path d="M14 62a38 38 0 0 1 72 0" stroke="#8f3d86" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <path d="M22 62a30 30 0 0 1 56 0" stroke="#efd3ea" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  },
-  peppers: {
-    name: "Green pepper", size: 10, scatter: 6,
-    svg: `<path d="M50 12c14-6 30 4 34 18 6 18-2 38-18 48-12 8-28 6-38-4C16 62 12 42 20 28c6-10 18-14 30-16z" fill="none" stroke="#3b9636" stroke-width="12"/>
-      <path d="M34 26c6-4 14-6 22-4" stroke="#7fcf6b" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-  },
-  tomato: {
-    name: "Cherry tomato", size: 10, scatter: 6,
-    svg: `<circle cx="50" cy="50" r="44" fill="#e2483a"/><circle cx="50" cy="50" r="34" fill="#f06a53"/>
-      <path d="M50 18v64M18 50h64" stroke="#e2483a" stroke-width="5"/><g fill="#f7d47a"><circle cx="36" cy="36" r="4"/><circle cx="64" cy="36" r="4"/><circle cx="36" cy="64" r="4"/><circle cx="64" cy="64" r="4"/></g>`,
-  },
+  pepperoni: { name: "Pepperoni", size: 13, scatter: 8, price: 2.0 },
+  mozzarella: { name: "Mozzarella", size: 15, scatter: 7, price: 1.75 },
+  mushroom: { name: "Mushrooms", size: 11, scatter: 6, price: 1.5 },
+  basil: { name: "Fresh basil", size: 11.5, scatter: 5, price: 1.0 },
+  olives: { name: "Black olives", size: 7.5, scatter: 9, price: 1.5 },
+  redpepper: { name: "Red pepper", size: 8.5, scatter: 7, price: 1.0 },
+  peppers: { name: "Green pepper", size: 8, scatter: 7, price: 1.25 },
+  tomato: { name: "Cherry tomato", size: 12, scatter: 6, price: 1.5 },
 };
 
 // Signature pizzas: used by the hero carousel, the menu, and "Customize" presets for the builder
@@ -80,12 +45,11 @@ const SIGNATURES = [
     chips: ["Ham", "Mushrooms", "Olives", "Peppers"], sauce: "marinara", toppings: { pepperoni: 6, mushroom: 8, olives: 9, peppers: 6 } },
 ];
 
-const MAX_PIES = 3;
 
 // ---------- Helpers ----------
 const $ = (s, el = document) => el.querySelector(s);
 const euro = (n) => "€" + n.toFixed(2);
-const svgFor = (type) => `<svg viewBox="0 0 100 100" aria-hidden="true">${TOPPINGS[type].svg}</svg>`;
+const svgFor = (type) => `<img src="images/toppings/${type}.png" alt="" draggable="false" />`;
 
 // Seeded RNG so menu pizzas look the same on every load
 function rng(seed) {
@@ -100,7 +64,7 @@ function rng(seed) {
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 
 // A random point inside the sauce area. Coordinates are in units of pizza radius (-1..1).
-const SAUCE_R = 0.7;
+const SAUCE_R = 0.66;
 function randomSpot(rand = Math.random) {
   const r = Math.sqrt(rand()) * SAUCE_R;
   const a = rand() * Math.PI * 2;
@@ -116,7 +80,9 @@ function makePieces(toppings, rand = Math.random) {
 }
 
 // ---------- Pizza rendering ----------
-function pieceEl(p, index, animate) {
+PizzaArt.installSprite();
+
+function pieceEl(p, index, animate, order = 0) {
   const t = TOPPINGS[p.type];
   const el = document.createElement("div");
   el.className = "piece" + (animate ? " pop" : "");
@@ -124,18 +90,54 @@ function pieceEl(p, index, animate) {
   el.style.top = 50 + p.y * 50 + "%";
   el.style.setProperty("--s", t.size + "%");
   el.style.setProperty("--r", p.rot + "deg");
+  if (animate) el.style.animationDelay = Math.min(order, 12) * 25 + "ms";
   el.dataset.index = index;
   el.title = t.name + " (tap to remove)";
   el.innerHTML = svgFor(p.type);
   return el;
 }
 
-function renderPizza(el, sauce, pieces, { animateFrom = Infinity } = {}) {
-  const s = SAUCES[sauce];
-  el.dataset.sauce = sauce;
-  el.style.setProperty("--sauce", s.color);
-  el.style.setProperty("--sauce-2", s.dark);
-  el.replaceChildren(...pieces.map((p, i) => pieceEl(p, i, i >= animateFrom)));
+// Draws dough + sauce + toppings into `el`. With spread: true, a ladle spreads the new sauce in a spiral.
+function renderPizza(el, sauce, pieces, { animateFrom = Infinity, spread = false } = {}) {
+  if (!el.dataset.ready) {
+    el.dataset.ready = "1";
+    el.classList.add("pizza");
+    const seed = Number(el.dataset.seed) || Math.floor(Math.random() * 1e6);
+    el.innerHTML = `<svg class="dough" viewBox="0 0 200 200" aria-hidden="true">${PizzaArt.dough(seed)}</svg>
+      <div class="sauce-stack"></div>
+      <img class="crust" src="images/crust.jpg" alt="" draggable="false" style="--spin:${seed % 360}deg" />
+      <div class="toppings"></div>`;
+  }
+  const stack = $(".sauce-stack", el);
+  if (!sauce) {
+    stack.dataset.sauce = "";
+    stack.replaceChildren();
+    el.querySelectorAll(".ladle").forEach((l) => l.remove());
+  } else if (stack.dataset.sauce !== sauce) {
+    stack.dataset.sauce = sauce;
+    const layer = document.createElement("div");
+    layer.className = "sauce-layer";
+    layer.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${PizzaArt.sauce(sauce)}</svg>`;
+    if (spread) {
+      layer.classList.add("spread");
+      const ladle = document.createElement("div");
+      ladle.className = "ladle";
+      ladle.innerHTML = `<div class="ladle-arm"><svg viewBox="-20 -60 160 160"><use href="#t-ladle"/></svg></div>`;
+      el.querySelectorAll(".ladle").forEach((l) => l.remove());
+      stack.append(layer);
+      el.append(ladle); // above the toppings
+      clearTimeout(stack._t);
+      stack._t = setTimeout(() => {
+        [...stack.children].forEach((c) => c !== layer && c.remove());
+        layer.classList.remove("spread");
+        ladle.remove();
+      }, 1400);
+    } else {
+      stack.replaceChildren(layer);
+    }
+  }
+  // (skip any topping that no longer exists, e.g. from an order saved by an older version)
+  $(".toppings", el).replaceChildren(...pieces.map((p, i) => TOPPINGS[p.type] && pieceEl(p, i, i >= animateFrom, i - animateFrom)).filter(Boolean));
 }
 
 // ---------- Hero: pizzas sit around a wooden board that rotates to the next one ----------
@@ -251,8 +253,10 @@ function customize(sig) {
 }
 
 // ---------- Cart / order drawer ----------
-const cart = []; // { key, name, detail, price, qty, img?, pie? }
-let customCount = 0;
+// The order is saved in localStorage so checkout.html can read it
+const CART_KEY = "forno-nero-cart";
+const cart = (() => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } })(); // { key, name, detail, price, qty, img?, pie? }
+const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} };
 
 function addToCart(item) {
   const existing = cart.find((c) => c.key === item.key);
@@ -269,6 +273,7 @@ function addSignatureToCart(sig) {
 }
 
 function renderCart() {
+  saveCart();
   const count = cart.reduce((n, c) => n + c.qty, 0);
   $("#cartCount").textContent = count;
   $("#cartEmpty").hidden = cart.length > 0;
@@ -300,29 +305,48 @@ $("#cartList").addEventListener("click", (e) => {
   renderCart();
 });
 $("#checkoutBtn").addEventListener("click", () => {
-  toast("Checkout isn't connected yet. This is a demo 🍕");
+  if (cart.length) location.href = "checkout.html";
 });
-
 // ---------- Builder state ----------
-const state = {
-  pies: [newPie()],
-  current: 0,
-  boxed: false,
-};
-function newPie() { return { sauce: "marinara", pieces: [] }; }
+const MAX_PIES = 3;
+const state = { pies: [newPie()], current: 0, boxed: false };
+function newPie() { return { sauce: null, pieces: [] }; } // starts as plain floured dough
+const sauceName = (p) => (p.sauce ? SAUCES[p.sauce].name : "No sauce");
 const pie = () => state.pies[state.current];
 
-const pricePie = (p) => BASE_PRICE + new Set(p.pieces.map((x) => x.type)).size * TOPPING_PRICE;
+function counts(p = pie()) {
+  const c = {};
+  for (const x of p.pieces) c[x.type] = (c[x.type] || 0) + 1;
+  return c;
+}
+const pricePie = (p) => BASE_PRICE + Object.keys(counts(p)).reduce((s, t) => s + TOPPINGS[t].price, 0);
+
+// Undo: snapshot the current pie before every change
+const history = [];
+function snapshot() {
+  history.push({ i: state.current, pie: structuredClone(pie()) });
+  if (history.length > 60) history.shift();
+  updateUndo();
+}
+function undo() {
+  const h = history.pop();
+  if (!h) return;
+  if (state.boxed) unbox();
+  state.current = Math.min(h.i, state.pies.length - 1);
+  state.pies[state.current] = h.pie;
+  renderAll({ spread: true });
+  updateUndo();
+}
+function updateUndo() { $("#undoBtn").disabled = history.length === 0; }
 
 // ---------- Builder UI ----------
 const buildPizza = $("#buildPizza");
-buildPizza.classList.add("editable");
+buildPizza.dataset.seed = 2026;
 
 function renderSauces() {
-  const list = $("#sauceList");
-  list.innerHTML = Object.entries(SAUCES).map(([id, s]) => `
+  $("#sauceList").innerHTML = Object.entries(SAUCES).map(([id, s]) => `
     <button class="sauce-opt" role="radio" aria-checked="${pie().sauce === id}" data-sauce="${id}">
-      <span class="swatch" style="background:radial-gradient(circle at 35% 35%, ${s.color}, ${s.dark})"></span>
+      <span class="swatch" style="--c1:${s.color};--c2:${s.dark}"></span>
       ${s.name}<span class="mark">${pie().sauce === id ? "✓" : "+"}</span>
     </button>`).join("");
 }
@@ -330,28 +354,22 @@ function renderSauces() {
 function renderToppingPalette() {
   $("#toppingGrid").innerHTML = Object.entries(TOPPINGS).map(([id, t]) => `
     <button class="topping" data-topping="${id}" aria-label="Add ${t.name}">
-      <span class="grip">⋮⋮</span><span class="count" data-count="${id}"></span>
+      <span class="grip" aria-hidden="true">⠿</span><span class="count" data-count="${id}"></span>
       ${svgFor(id)}<span class="name">${t.name}</span>
     </button>`).join("");
-}
-
-function counts(p = pie()) {
-  const c = {};
-  for (const x of p.pieces) c[x.type] = (c[x.type] || 0) + 1;
-  return c;
 }
 
 function renderSummary() {
   const p = pie();
   const c = counts();
   $("#pieLabel").textContent = `PIE ${String(state.current + 1).padStart(2, "0")}`;
-  $("#sumSauce").textContent = SAUCES[p.sauce].name;
+  $("#sumSauce").textContent = sauceName(p);
   $("#sumToppings").innerHTML = Object.entries(c).map(([type, n]) => `
     <li>${TOPPINGS[type].name}<span class="n">×${n}</span>
       <button data-remove="${type}" aria-label="Remove all ${TOPPINGS[type].name}">×</button></li>`).join("");
   $("#sumEmpty").hidden = Object.keys(c).length > 0;
   $("#piePrice").textContent = euro(pricePie(p));
-  document.querySelectorAll("[data-count]").forEach((el) => { el.textContent = c[el.dataset.count] ? c[el.dataset.count] : ""; });
+  document.querySelectorAll("[data-count]").forEach((el) => { el.textContent = c[el.dataset.count] || ""; });
 }
 
 function renderTabs() {
@@ -360,15 +378,21 @@ function renderTabs() {
   $("#pieTabs").innerHTML = tabs.join("");
 }
 
-function renderAll({ animateFrom } = {}) {
-  renderPizza(buildPizza, pie().sauce, pie().pieces, { animateFrom });
+function updateHint() {
+  if (state.boxed) return;
+  $("#tableHint").textContent = pie().sauce ? "Drag toppings onto the pizza, or tap one to scatter" : "Choose a sauce or drag on your toppings";
+}
+
+function renderAll({ animateFrom, spread } = {}) {
+  renderPizza(buildPizza, pie().sauce, pie().pieces, { animateFrom, spread });
+  updateHint();
   renderSauces();
   renderSummary();
   renderTabs();
-  $("#lidSticker").textContent = state.current + 1;
 }
 
 function addPieces(newOnes) {
+  snapshot();
   const from = pie().pieces.length;
   pie().pieces.push(...newOnes);
   renderAll({ animateFrom: from });
@@ -376,24 +400,26 @@ function addPieces(newOnes) {
 
 function loadSignature(sig) {
   if (state.boxed) unbox();
+  snapshot();
   pie().sauce = sig.sauce;
-  pie().pieces = [];
-  addPieces(makePieces(sig.toppings));
+  pie().pieces = makePieces(sig.toppings);
+  renderAll({ animateFrom: 0, spread: true });
   toast(`${sig.name} is on the prep table. Make it yours!`);
 }
 
 // ---------- Events ----------
 $("#sauceList").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sauce]");
-  if (!b || state.boxed) return;
+  if (!b || state.boxed || b.dataset.sauce === pie().sauce) return;
+  snapshot();
   pie().sauce = b.dataset.sauce;
-  renderAll();
-renderCart();
+  renderAll({ spread: true });
 });
 
 $("#sumToppings").addEventListener("click", (e) => {
   const b = e.target.closest("[data-remove]");
   if (!b || state.boxed) return;
+  snapshot();
   pie().pieces = pie().pieces.filter((p) => p.type !== b.dataset.remove);
   renderAll();
 });
@@ -401,6 +427,7 @@ $("#sumToppings").addEventListener("click", (e) => {
 buildPizza.addEventListener("click", (e) => {
   const el = e.target.closest(".piece");
   if (!el || state.boxed) return;
+  snapshot();
   pie().pieces.splice(Number(el.dataset.index), 1);
   renderAll();
 });
@@ -420,11 +447,13 @@ $("#pieTabs").addEventListener("click", (e) => {
 
 $("#clearBtn").addEventListener("click", () => {
   if (state.boxed) unbox();
+  if (!pie().pieces.length) return;
+  snapshot();
   pie().pieces = [];
   renderAll();
 });
-
-$("#boxBtn").addEventListener("click", boxIt);
+$("#undoBtn").addEventListener("click", undo);
+$("#bakeBtn").addEventListener("click", bake);
 
 // ---------- Drag & drop toppings (pointer events: mouse + touch) ----------
 let drag = null;
@@ -433,7 +462,7 @@ $("#toppingGrid").addEventListener("pointerdown", (e) => {
   const tile = e.target.closest("[data-topping]");
   if (!tile || state.boxed) return;
   e.preventDefault();
-  drag = { type: tile.dataset.topping, startX: e.clientX, startY: e.clientY, moved: false, ghost: null, tile };
+  drag = { type: tile.dataset.topping, startX: e.clientX, startY: e.clientY, moved: false, ghost: null };
   tile.setPointerCapture(e.pointerId);
 });
 
@@ -474,81 +503,106 @@ document.addEventListener("pointercancel", () => {
   buildPizza.classList.remove("drop-ok");
 });
 
-// Returns pizza-relative coordinates if (x, y) is over the sauce area, else null
+// Returns pizza-relative coordinates if (x, y) is over the pizza, else null
 function spotOnPizza(x, y) {
   const r = buildPizza.getBoundingClientRect();
   const half = r.width / 2;
   const ux = (x - (r.left + half)) / half;
   const uy = (y - (r.top + half)) / half;
   const d = Math.hypot(ux, uy);
-  if (d > 0.82) return null;
-  // nudge pieces dropped on the rim back onto the sauce
-  const k = d > SAUCE_R ? SAUCE_R / d : 1;
+  if (d > 0.9) return null;
+  const k = d > SAUCE_R ? SAUCE_R / d : 1; // nudge pieces dropped on the crust back onto the sauce
   return { x: ux * k, y: uy * k };
 }
 
-// ---------- Box it + receipt ----------
-function boxIt() {
+// ---------- Bake: close the box, count down, print the bill ----------
+let bakeTimers = [];
+const later = (ms, fn) => bakeTimers.push(setTimeout(fn, ms));
+
+function bake() {
   if (state.boxed) return;
-  if (pie().pieces.length === 0 && !confirm("This pie has no toppings yet. Box it anyway?")) return;
   state.boxed = true;
   $("#box").classList.add("closed");
-  $("#tableHint").textContent = "Boxed and ready!";
-  $("#boxBtn").disabled = true;
-  setTimeout(showReceipt, 1500);
+  $("#bakeBtn").disabled = true;
+  $("#bakeBtn").textContent = "Baking…";
+  $("#tableHint").textContent = "Into the oven…";
+  const badge = $("#bakeBadge"), num = $("#bakeNum");
+  [3, 2, 1].forEach((n, i) => later(1000 + i * 750, () => {
+    num.textContent = n;
+    badge.classList.add("show");
+    num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
+  }));
+  later(1000 + 3 * 750, () => { badge.classList.remove("show"); $("#tableHint").textContent = "Fresh out the oven!"; });
+  later(1000 + 3 * 750 + 450, showBill);
 }
 
 function unbox() {
+  bakeTimers.forEach(clearTimeout);
+  bakeTimers = [];
   state.boxed = false;
   $("#box").classList.remove("closed");
+  $("#bakeBadge").classList.remove("show");
   $("#receiptWrap").hidden = true;
-  $("#tableHint").textContent = "Drag toppings onto the pizza";
-  $("#boxBtn").disabled = false;
+  updateHint();
+  $("#bakeBtn").disabled = false;
+  $("#bakeBtn").textContent = "Bake pizza";
 }
 
-function showReceipt() {
+function billLines(p) {
+  const c = counts(p);
+  return `
+    <div class="r-row"><span>12" pizza</span><span>${euro(BASE_PRICE)}</span></div>
+    <div class="r-row"><span>${sauceName(p)}</span><span>Included</span></div>
+    ${Object.entries(c).map(([t, n]) => `<div class="r-row"><span>${TOPPINGS[t].name} <i>×${n}</i></span><span>${euro(TOPPINGS[t].price)}</span></div>`).join("")}`;
+}
+
+function showBill() {
   if (!state.boxed) return;
   const total = state.pies.reduce((s, p) => s + pricePie(p), 0);
-  const order = Math.floor(1000 + Math.random() * 9000);
-  const rows = state.pies.map((p, i) => {
-    const c = counts(p);
-    const tops = Object.entries(c).map(([t, n]) => `${TOPPINGS[t].name} ×${n}`).join(", ") || "No toppings";
-    return `<div class="r-pie">
-      <div class="r-row"><strong>Pie ${i + 1}: 12" ${SAUCES[p.sauce].name}</strong><span>${euro(pricePie(p))}</span></div>
-      <div class="r-detail">${tops}</div></div>`;
-  }).join("");
+  const many = state.pies.length > 1;
+  const body = state.pies.map((p, i) => `
+    ${many ? `<p class="r-pie-title">Pie ${i + 1}</p>` : ""}${billLines(p)}
+    ${many ? `<div class="r-row r-subtotal"><span>Subtotal</span><span>${euro(pricePie(p))}</span></div>` : ""}`).join(many ? "<hr />" : "");
   $("#receipt").innerHTML = `
-    <h4 id="receiptTitle">FORNO<span>NERO</span></h4>
-    <p class="r-sub">Order #${order} · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
-    <hr />${rows}<hr />
-    <div class="r-row r-total"><span>Total</span><span>${euro(total)}</span></div>
-    <p class="r-sub" style="margin-top:10px">Ready in about 15 min</p>
+    <h4 id="receiptTitle">FORNO <span>NERO</span></h4>
+    <p class="r-title">Your bill</p>
+    <p class="r-sub">${many ? `${state.pies.length} pies` : "Pie 1"} · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
+    <hr />${body}<hr />
+    <div class="r-row r-total"><span>Total due</span><span>${euro(total)}</span></div>
+    <p class="r-sub r-demo">Demo order #${Math.floor(1000 + Math.random() * 9000)}</p>
     <div class="r-actions">
-      <button class="btn btn-red" id="placeOrder">Add to order · ${euro(total)}</button>
-      ${state.pies.length < MAX_PIES ? `<button class="btn btn-ghost" id="anotherPie">Add another pie</button>` : ""}
-      <button class="btn btn-ghost" id="keepEditing">Keep editing</button>
+      <button class="btn btn-red" id="addBill">Add to order · ${euro(total)}</button>
+      <div class="r-actions-row">
+        <button class="btn btn-ghost btn-sm" id="printBill">Print bill</button>
+        <button class="btn btn-ghost btn-sm" id="keepEditing">Keep editing</button>
+      </div>
+      ${state.pies.length < MAX_PIES ? `<button class="r-link" id="anotherPie">+ Bake another pie</button>` : ""}
     </div>`;
   $("#receiptWrap").hidden = false;
-  $("#placeOrder").focus();
+  $("#addBill").focus();
 }
 
 $("#receipt").addEventListener("click", (e) => {
-  if (e.target.id === "keepEditing") unbox();
-  if (e.target.id === "anotherPie") {
+  const id = e.target.id;
+  if (id === "printBill") window.print();
+  if (id === "keepEditing") unbox();
+  if (id === "anotherPie") {
     unbox();
     state.pies.push(newPie());
     state.current = state.pies.length - 1;
     renderAll();
   }
-  if (e.target.id === "placeOrder") {
+  if (id === "addBill") {
     for (const p of state.pies) {
-      const tops = Object.entries(counts(p)).map(([t]) => TOPPINGS[t].name).join(", ") || "No toppings";
-      addToCart({ key: `custom-${++customCount}`, name: "Your custom pizza", detail: `${SAUCES[p.sauce].name} · ${tops}`,
-        price: pricePie(p), pie: JSON.parse(JSON.stringify(p)) });
+      const tops = Object.keys(counts(p)).map((t) => TOPPINGS[t].name).join(", ") || "No toppings";
+      addToCart({ key: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: "Your custom pizza", detail: `${sauceName(p)} · ${tops}`,
+        price: pricePie(p), pie: structuredClone(p) });
     }
     unbox();
     state.pies = [newPie()];
     state.current = 0;
+    history.length = 0;
+    updateUndo();
     renderAll();
     openDrawer();
   }
@@ -576,3 +630,4 @@ initMenu();
 renderToppingPalette();
 renderAll();
 renderCart();
+updateUndo();
