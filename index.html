@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forno Nero — Wood-fired pizza, built your way</title>
+  <meta name="description" content="Wood-fired Neapolitan pizza. Pick a signature pie or build your own, topping by topping." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========== NAV ========== -->
+  <header class="nav">
+    <a href="#top" class="logo"><span class="logo-mark">F.</span>Forno <span>Nero</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#menu">Menu</a>
+      <a href="#build">Build your own</a>
+      <a href="#story">Our oven</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" aria-controls="drawer">Order <span class="badge" id="cartCount">0</span></button>
+  </header>
+
+  <main id="top">
+    <!-- ========== HERO (rotating board carousel) ========== -->
+    <section class="hero" aria-roledescription="carousel" aria-label="Signature pizzas">
+      <div class="hero-panel" id="heroPanel" tabindex="-1">
+        <div class="hero-copy" id="heroCopy">
+          <p class="kicker">Wood-fired pizza</p>
+          <h1 id="heroName">Margherita</h1>
+          <p class="hero-desc" id="heroDesc"></p>
+          <ul class="chips" id="heroChips"></ul>
+          <div class="hero-cta">
+            <button class="btn btn-red" id="heroAdd">Add to order <span class="price-sep" id="heroPrice">€12.00</span></button>
+            <a href="#build" class="link-arrow">Build your own <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="pager">
+            <button class="round" id="prevSlide" aria-label="Previous pizza">←</button>
+            <span class="mono"><b id="slideNum">01</b> / <span id="slideTotal">05</span></span>
+            <button class="round" id="nextSlide" aria-label="Next pizza">→</button>
+          </div>
+        </div>
+
+        <div class="board" id="board"></div>
+        <button class="details-pill" id="detailsPill">Customize this one <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Margherita</span><i>✦</i><span>Diavola</span><i>✦</i><span>Verde</span><i>✦</i><span>Napoletana</span><i>✦</i><span>Capricciosa</span><i>✦</i><span>Build your own</span><i>✦</i>
+        <span>Margherita</span><i>✦</i><span>Diavola</span><i>✦</i><span>Verde</span><i>✦</i><span>Napoletana</span><i>✦</i><span>Capricciosa</span><i>✦</i><span>Build your own</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ========== MENU ========== -->
+    <section class="section" id="menu">
+      <div class="section-head">
+        <h2>The <span class="red">signatures.</span></h2>
+        <p>Five pies we'd stake the oven on. Add one to your order, or tap <strong>Customize</strong> to send it to the prep table and make it yours.</p>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- ========== BUILDER ========== -->
+    <section class="section builder-section" id="build">
+      <div class="section-head builder-head">
+        <h2>Build your <span class="red">pizza.</span></h2>
+        <p>Pick a sauce, then drag toppings onto your pizza. Or tap a topping to scatter a handful. Tap a piece on the pizza to remove it.</p>
+      </div>
+
+      <div class="builder">
+        <!-- Left: ingredients -->
+        <aside class="panel ingredients">
+          <h3>Sauce</h3>
+          <div class="sauce-list" id="sauceList" role="radiogroup" aria-label="Sauce"></div>
+
+          <h3>Toppings</h3>
+          <div class="topping-grid" id="toppingGrid"></div>
+        </aside>
+
+        <!-- Center: prep table -->
+        <div class="table" id="table">
+          <div class="table-bar">
+            <span class="table-label">✳ Prep table</span>
+            <div class="pie-tabs" id="pieTabs" role="tablist" aria-label="Pies in this order"></div>
+          </div>
+
+          <div class="box-wrap">
+            <div class="box" id="box">
+              <div class="box-flap"></div>
+              <div class="pizza pizza-lg" id="buildPizza"></div>
+              <div class="box-lid" id="boxLid" aria-hidden="true">
+                <div class="lid-inner">
+                  <span class="lid-logo">FORNO<span>NERO</span></span>
+                  <span class="lid-tag">hot · fresh · built by you</span>
+                  <span class="lid-sticker" id="lidSticker">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="table-hint" id="tableHint">Drag toppings onto the pizza</p>
+
+          <!-- Receipt overlay -->
+          <div class="receipt-wrap" id="receiptWrap" hidden>
+            <div class="receipt" id="receipt" role="dialog" aria-labelledby="receiptTitle"></div>
+          </div>
+        </div>
+
+        <!-- Right: summary -->
+        <aside class="panel summary">
+          <p class="mono muted" id="pieLabel">PIE 01</p>
+          <h3 class="summary-title">Your pizza</h3>
+          <dl class="spec">
+            <div><dt>Crust</dt><dd>12" hand-stretched</dd></div>
+            <div><dt>Sauce</dt><dd id="sumSauce">Marinara</dd></div>
+          </dl>
+          <div class="sum-toppings">
+            <p class="sum-label">Toppings</p>
+            <ul id="sumToppings"></ul>
+            <p class="muted small" id="sumEmpty">No toppings yet.</p>
+          </div>
+          <div class="sum-total">
+            <span>This pie</span><strong id="piePrice">€11.00</strong>
+          </div>
+          <div class="sum-actions">
+            <button class="btn btn-red btn-block" id="boxBtn">Box it up</button>
+            <button class="btn btn-ghost btn-block" id="clearBtn">Clear pie</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== STORY ========== -->
+    <section class="section story" id="story">
+      <div class="story-text">
+        <p class="eyebrow">Our story</p>
+        <h2>One oven.<br />No shortcuts.</h2>
+        <p>Forno Nero started as a weekend pop-up with a borrowed oven and a 20-year-old sourdough starter. Today we still do things the slow way: flour milled in Italy, tomatoes crushed by hand every morning, mozzarella delivered fresh six days a week.</p>
+        <p>Every pie is stretched to order and fired for about 90 seconds. That's why the crust blisters and the middle stays soft.</p>
+      </div>
+      <ul class="story-cards">
+        <li><span class="num">01</span><h4>The dough</h4><p>Type 00 flour, sea salt, water, starter. Rested 48 hours.</p></li>
+        <li><span class="num">02</span><h4>The sauce</h4><p>San Marzano tomatoes, crushed by hand. Nothing else.</p></li>
+        <li><span class="num">03</span><h4>The fire</h4><p>Oak wood at 485°C. Leopard-spotted crust in 90 seconds.</p></li>
+      </ul>
+    </section>
+
+    <!-- ========== REVIEWS ========== -->
+    <section class="section reviews">
+      <h2 class="center">People keep <span class="red">coming back.</span></h2>
+      <div class="review-grid">
+        <figure><blockquote>"Built a pesto pie with way too many olives and it was perfect. The crust is unreal."</blockquote><figcaption>Lena M. · ★★★★★</figcaption></figure>
+        <figure><blockquote>"Best Diavola in town, and I've tried them all. The spicy honey is a must."</blockquote><figcaption>Omar K. · ★★★★★</figcaption></figure>
+        <figure><blockquote>"My kids build their own pizzas every Friday now. It's become a family ritual."</blockquote><figcaption>Sara T. · ★★★★★</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ========== VISIT ========== -->
+    <section class="section visit" id="visit">
+      <div>
+        <h2>Come <span class="red">hungry.</span></h2>
+        <p class="lede">Dine in, pick up, or get it delivered within 3 km.</p>
+        <a href="#build" class="btn btn-red">Start your order</a>
+      </div>
+      <dl class="visit-info">
+        <div><dt>Address</dt><dd>12 Oven Street<br />Your City</dd></div>
+        <div><dt>Hours</dt><dd>Tue–Thu 12:00–22:00<br />Fri–Sat 12:00–23:30<br />Sun 13:00–21:00 · Mon closed</dd></div>
+        <div><dt>Contact</dt><dd>+00 123 456 789<br />hello@forno-nero.example</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="logo">FORNO<span>NERO</span></span>
+    <span class="muted">© 2026 Forno Nero. Made with fire.</span>
+  </footer>
+
+  <!-- ========== ORDER DRAWER ========== -->
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Your order" hidden>
+    <header class="drawer-head">
+      <h3>Your order</h3>
+      <button class="round round-dark" id="drawerClose" aria-label="Close order">×</button>
+    </header>
+    <ul class="cart-list" id="cartList"></ul>
+    <p class="muted small" id="cartEmpty">Nothing here yet. Add a pizza from the menu or build your own.</p>
+    <footer class="drawer-foot">
+      <div class="sum-total"><span>Total</span><strong id="cartTotal">€0.00</strong></div>
+      <button class="btn btn-red btn-block" id="checkoutBtn">Choose pickup or delivery →</button>
+    </footer>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
