@@ -92,7 +92,7 @@ const euro = (n) => "€" + n.toFixed(2);
 const dietBadges = (diet = []) => diet.map((d) => `<span class="diet-badge ${d}" title="${DIET[d].title}">${DIET[d].label}</span>`).join("");
 // Round thumbnail for items without a photo, as an image so the cart and checkout can show it like any other
 const markImg = (letter) => "data:image/svg+xml," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#2e2924"/><circle cx="28" cy="28" r="24" fill="none" stroke="#d4a24c" stroke-opacity=".45"/><text x="28" y="37" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="#d4a24c">${letter}</text></svg>`);
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#372b25"/><circle cx="28" cy="28" r="24" fill="none" stroke="#d93a22" stroke-opacity=".45"/><text x="28" y="37" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="#ff7d5e">${letter}</text></svg>`);
 const svgFor = (type, v = 0) => `<img src="images/toppings/${type}-${v % TOPPINGS[type].variants}.png" alt="" draggable="false" />`;
 
 // Seeded RNG so menu pizzas look the same on every load
