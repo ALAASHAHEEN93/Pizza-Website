@@ -70,19 +70,46 @@ function rng(seed) {
 }
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 
-// A random point inside the sauce area. Coordinates are in units of pizza radius (-1..1).
+// Coordinates are in units of pizza radius (-1..1); the sauce ends at about 0.74.
 const SAUCE_R = 0.66;
-function randomSpot(rand = Math.random) {
-  const r = Math.sqrt(rand()) * SAUCE_R;
-  const a = rand() * Math.PI * 2;
-  return { x: Math.cos(a) * r, y: Math.sin(a) * r, rot: Math.floor(rand() * 360) };
+const SAUCE_EDGE = 0.72;
+
+// Picks a spot for one piece that keeps it clear of what's already on the pizza
+// (best of many random candidates). Pieces of the same topping push each other away
+// hardest, so each topping spreads over the whole pizza instead of clumping.
+function evenSpot(type, existing, rand = Math.random) {
+  const rad = TOPPINGS[type].size / 100;          // piece radius in pizza units
+  const maxR = SAUCE_EDGE - rad * 0.85;           // keep pieces on the sauce, off the crust
+  let best = null, bestScore = -Infinity;
+  for (let i = 0; i < 40; i++) {
+    const r = Math.sqrt(rand()) * maxR, a = rand() * Math.PI * 2;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    let score = Infinity;
+    for (const p of existing) {
+      if (!TOPPINGS[p.type]) continue;
+      const gap = Math.hypot(p.x - x, p.y - y) - (rad + TOPPINGS[p.type].size / 100) * 0.8;
+      score = Math.min(score, p.type === type ? gap : gap + 0.06); // other toppings may sit a bit closer
+    }
+    if (score > bestScore) { bestScore = score; best = { x, y }; }
+  }
+  return { ...best, rot: Math.floor(rand() * 360) };
 }
 
+// Adds n pieces of a topping, each one placed around the pieces already there
+function spreadPieces(type, n, existing = [], rand = Math.random) {
+  const all = [...existing], added = [];
+  for (let i = 0; i < n; i++) {
+    const p = { type, ...evenSpot(type, all, rand) };
+    all.push(p); added.push(p);
+  }
+  return added;
+}
+
+// Bigger toppings first (cheese at the bottom), smaller ones fill the gaps on top
 function makePieces(toppings, rand = Math.random) {
   const pieces = [];
-  for (const [type, n] of Object.entries(toppings)) {
-    for (let i = 0; i < n; i++) pieces.push({ type, ...randomSpot(rand) });
-  }
+  const order = Object.entries(toppings).sort(([a], [b]) => (a === "mozzarella" ? -1 : b === "mozzarella" ? 1 : TOPPINGS[b].size - TOPPINGS[a].size));
+  for (const [type, n] of order) pieces.push(...spreadPieces(type, n, pieces, rand));
   return pieces;
 }
 
@@ -97,6 +124,7 @@ function pieceEl(p, index, animate, order = 0) {
   el.style.top = 50 + p.y * 50 + "%";
   el.style.setProperty("--s", t.size + "%");
   el.style.setProperty("--r", p.rot + "deg");
+  el.style.zIndex = p.type === "mozzarella" ? 0 : p.type === "basil" ? 2 : 1; // cheese under, basil on top
   // Variety from the piece's own rotation, so saved pizzas look the same on reload:
   // which photo, a size within ±12%, and a mirror flip on about half the pieces
   el.style.setProperty("--k", (0.88 + ((p.rot * 7) % 25) / 100).toFixed(2));
@@ -551,7 +579,7 @@ document.addEventListener("pointerup", (e) => {
   if (!moved) {
     // Tap = one more portion (a handful of pieces)
     if ((portions()[type] || 0) >= MAX_PORTIONS) return toast(`${TOPPINGS[type].name} is at ${MAX_PORTIONS} portions, the most we can fit.`);
-    addPieces(Array.from({ length: TOPPINGS[type].scatter }, () => ({ type, ...randomSpot() })));
+    addPieces(spreadPieces(type, TOPPINGS[type].scatter, pie().pieces));
     return;
   }
   const spot = spotOnPizza(e.clientX, e.clientY);
