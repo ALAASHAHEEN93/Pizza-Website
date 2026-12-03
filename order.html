@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#121010" />
+  <meta name="robots" content="noindex" />
+  <title>Your order — Forno Nero</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="checkout-page order-page">
+  <header class="nav">
+    <a href="index.html" class="logo"><span class="logo-mark">F.</span>Forno <span>Nero</span></a>
+    <a href="index.html#menu" class="back-link">← Back to menu</a>
+  </header>
+
+  <main class="co-done">
+    <!-- Filled in by order.js -->
+    <div class="done-card" id="orderCard">
+      <div class="done-check" aria-hidden="true">✓</div>
+      <p class="kicker">Order <span id="orderNumber"></span></p>
+      <h1>Grazie, <span class="red" id="orderName">friend</span>!</h1>
+      <p class="done-lede" id="orderLede"></p>
+
+      <div class="eta" aria-live="polite">
+        <p class="eta-label" id="etaLabel">Ready in</p>
+        <p class="eta-time" id="etaTime"></p>
+        <p class="eta-at" id="etaAt"></p>
+      </div>
+
+      <ol class="tracker" id="tracker" aria-label="Order progress"></ol>
+
+      <dl class="done-meta">
+        <div><dt id="whereLabel">Pickup at</dt><dd id="orderWhere"></dd></div>
+        <div><dt>Pay</dt><dd id="orderPay"></dd></div>
+      </dl>
+
+      <ul class="done-items" id="orderItems"></ul>
+      <dl class="done-totals" id="orderTotals"></dl>
+      <p class="done-note" id="orderNotes" hidden></p>
+
+      <div class="done-actions">
+        <button type="button" class="btn btn-red" id="reorderBtn">Order this again</button>
+        <button type="button" class="btn btn-ghost" id="printBtn">Print receipt</button>
+      </div>
+      <p class="co-note">Questions about your order? Call us on <a id="orderPhone"></a>.<br />This is a demo: nothing was charged or sent to the kitchen.</p>
+    </div>
+
+    <div class="done-card" id="noOrder" hidden>
+      <p class="kicker">Your order</p>
+      <h1>No order <span class="red">here.</span></h1>
+      <p class="done-lede">We couldn't find that order in this browser. Orders are only kept on the device you ordered from.</p>
+      <a href="index.html#menu" class="btn btn-red">See the menu</a>
+    </div>
+  </main>
+
+  <script src="restaurant.js"></script>
+  <script src="orders.js"></script>
+  <script src="order.js"></script>
+</body>
+</html>

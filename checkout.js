@@ -194,34 +194,30 @@ $("#coItems").addEventListener("click", (e) => {
   if (inc || dec) { saveCart(); renderItems(); }
 });
 
+// Save the order in this browser and open its confirmation / tracking page
 function confirmOrder() {
-  const t = totals();
-  const delivery = mode() === "delivery";
+  const delivery = mode() === "delivery", dinein = mode() === "dinein";
   const lead = delivery ? DELIVERY_MIN : PICKUP_MIN;
-  const time = when() === "later" ? new Date(val("slot")) : new Date(Date.now() + lead * 6e4);
-  const number = "FN-" + Math.floor(1000 + Math.random() * 9000);
-
-  $("#doneName").textContent = val("name").split(" ")[0];
-  const dinein = mode() === "dinein";
+  const placedAt = Date.now();
+  const readyAt = when() === "later" ? new Date(val("slot")).getTime() : placedAt + lead * 6e4;
   const table = val("tableNo");
-  $("#doneLede").textContent = delivery
-    ? "Your pizza is going into the oven. Our rider will bring it to your door."
-    : dinein
-      ? `Your pizza is going into the oven. We'll bring it to ${table ? `table ${table}` : "your table"}${val("guests") ? ` for ${val("guests")}` : ""}.`
-      : "Your pizza is going into the oven. We'll have it ready at the counter.";
-  $("#doneNumber").textContent = number;
-  $("#doneWhenLabel").textContent = delivery ? "Arrives around" : "Ready around";
-  $("#doneWhen").textContent = `${fmtDay(time)}, ${fmtTime(time)}`;
-  $("#doneWhereLabel").textContent = delivery ? "Delivering to" : dinein ? "Dine in at" : "Pickup at";
-  $("#doneWhere").textContent = delivery ? `${val("street")}, ${val("postcode")} ${val("city")}` : dinein && table ? `Table ${table} · ${ADDRESS}` : ADDRESS;
-  $("#doneTotal").textContent = `${euro(t.total)} · pay ${delivery ? "at the door" : dinein ? "at the table" : "at pickup"}`;
-  $("#doneItems").innerHTML = cart.map((c) => `<li><span>${c.qty}× ${c.name}</span><span>${euro(c.price * c.qty)}</span></li>`).join("");
-
+  const order = {
+    number: "FN-" + Math.floor(1000 + Math.random() * 9000),
+    placedAt, readyAt,
+    mode: mode(), when: when(),
+    name: val("name"),
+    where: delivery ? `${val("street")}, ${val("postcode")} ${val("city")}`
+      : dinein ? `${table ? `Table ${table} · ` : ""}${ADDRESS}${val("guests") ? ` · ${val("guests")} ${val("guests") === "1" ? "guest" : "guests"}` : ""}`
+      : ADDRESS,
+    kitchenNote: val("kitchenNote"),
+    riderNote: delivery ? val("riderNote") : "",
+    items: cart.map((c) => ({ ...c })),
+    totals: totals(),
+  };
+  saveOrder(order);
   cart = [];
   saveCart();
-  $("#checkout").hidden = true;
-  $("#coDone").hidden = false;
-  window.scrollTo({ top: 0 });
+  location.replace(`order.html?n=${encodeURIComponent(order.number)}`);
 }
 
 // ---------- Init ----------

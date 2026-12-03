@@ -862,6 +862,22 @@ document.addEventListener("click", (e) => {
 initVisitInfo();
 updateOpenBadge();
 setInterval(updateOpenBadge, 60_000);
+
+// "Track order · 12 min" in the nav while an order placed here is still on its way
+function updateTrackPill() {
+  const pill = $("#trackPill");
+  const o = activeOrder();
+  pill.hidden = !o;
+  if (!o) return;
+  const steps = orderSteps(o);
+  const finished = currentStep(o) === steps.length - 1;
+  const mins = Math.max(0, Math.ceil((o.readyAt - Date.now()) / MIN));
+  pill.href = `order.html?n=${encodeURIComponent(o.number)}`;
+  pill.innerHTML = `<span class="dot" aria-hidden="true"></span>${finished ? "Ready" : "Track"}<span class="word"> order</span><span class="more"> · ${finished ? o.number : mins >= 90 ? fmtReady(o.readyAt) : `${mins} min`}</span>`;
+}
+const fmtReady = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+updateTrackPill();
+setInterval(updateTrackPill, 30_000);
 initHero();
 initMenu();
 initFilters();
