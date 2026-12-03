@@ -20,16 +20,17 @@ const SAUCES = {
 };
 
 // size = % of pizza width, scatter = pieces per tap, price = charged once per topping
-// Each topping is a real photo cut-out in images/toppings/<id>.png
+// Each topping is a real photo cut-out: images/toppings/<id>-<n>.png, n < variants
+// (made by images/toppings/source/cut.py), so neighbouring pieces don't look cloned
 const TOPPINGS = {
-  pepperoni: { name: "Pepperoni", size: 13, scatter: 8, price: 2.0 },
-  mozzarella: { name: "Mozzarella", size: 15, scatter: 7, price: 1.75 },
-  mushroom: { name: "Mushrooms", size: 11, scatter: 6, price: 1.5 },
-  basil: { name: "Fresh basil", size: 11.5, scatter: 5, price: 1.0 },
-  olives: { name: "Black olives", size: 7.5, scatter: 9, price: 1.5 },
-  redpepper: { name: "Red pepper", size: 8.5, scatter: 7, price: 1.0 },
-  peppers: { name: "Green pepper", size: 8, scatter: 7, price: 1.25 },
-  tomato: { name: "Cherry tomato", size: 12, scatter: 6, price: 1.5 },
+  pepperoni: { name: "Pepperoni", size: 12, scatter: 8, price: 2.0, variants: 2 },
+  mozzarella: { name: "Mozzarella", size: 14, scatter: 7, price: 1.75, variants: 1 },
+  mushroom: { name: "Mushrooms", size: 11, scatter: 6, price: 1.5, variants: 3 },
+  basil: { name: "Fresh basil", size: 11, scatter: 5, price: 1.0, variants: 2 },
+  olives: { name: "Black olives", size: 7, scatter: 9, price: 1.5, variants: 3 },
+  redpepper: { name: "Red pepper", size: 11, scatter: 7, price: 1.0, variants: 3 },
+  peppers: { name: "Green pepper", size: 11, scatter: 7, price: 1.25, variants: 3 },
+  tomato: { name: "Cherry tomato", size: 9, scatter: 6, price: 1.5, variants: 2 },
 };
 
 // Signature pizzas: used by the hero carousel, the menu, and "Customize" presets for the builder
@@ -55,7 +56,7 @@ const SIGNATURES = [
 // ---------- Helpers ----------
 const $ = (s, el = document) => el.querySelector(s);
 const euro = (n) => "€" + n.toFixed(2);
-const svgFor = (type) => `<img src="images/toppings/${type}.png" alt="" draggable="false" />`;
+const svgFor = (type, v = 0) => `<img src="images/toppings/${type}-${v % TOPPINGS[type].variants}.png" alt="" draggable="false" />`;
 
 // Seeded RNG so menu pizzas look the same on every load
 function rng(seed) {
@@ -96,10 +97,14 @@ function pieceEl(p, index, animate, order = 0) {
   el.style.top = 50 + p.y * 50 + "%";
   el.style.setProperty("--s", t.size + "%");
   el.style.setProperty("--r", p.rot + "deg");
+  // Variety from the piece's own rotation, so saved pizzas look the same on reload:
+  // which photo, a size within ±12%, and a mirror flip on about half the pieces
+  el.style.setProperty("--k", (0.88 + ((p.rot * 7) % 25) / 100).toFixed(2));
+  el.style.setProperty("--fx", p.rot % 2 ? -1 : 1);
   if (animate) el.style.animationDelay = Math.min(order, 12) * 25 + "ms";
   el.dataset.index = index;
   el.title = t.name + " (tap to remove)";
-  el.innerHTML = svgFor(p.type);
+  el.innerHTML = svgFor(p.type, Math.floor(p.rot / 3));
   return el;
 }
 

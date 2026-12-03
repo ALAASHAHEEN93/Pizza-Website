@@ -13,4 +13,16 @@ All photos are from [Unsplash](https://unsplash.com) under the free [Unsplash Li
 
 Swap these for your own restaurant photos before launch: keep the same file names and a square crop centred on the pizza.
 
-The topping cut-outs in `images/toppings/` were lifted out of the same free Unsplash photos (Diavola, Margherita, Capricciosa and Verde) using macOS subject lifting.
+## Topping cut-outs
+
+The pieces in `images/toppings/` (`<topping>-<n>.png`) are cut out of these free Unsplash photos, kept in `images/toppings/source/`. `images/toppings/source/cut.py` makes them (masks, colour grading, feathered edges).
+
+| Topping | Source |
+|---|---|
+| Pepperoni (salami, graded to a cured red) | https://unsplash.com/photos/salami-slices-on-wooden-board-l9Ny2zjKFFU |
+| Fresh basil | https://unsplash.com/photos/green-leaf-on-white-surface-qcRMfoIWxRo |
+| Mushrooms | https://unsplash.com/photos/white-and-brown-mushrooms-on-brown-wooden-table-4NfqAqoQypc |
+| Black olives (whole olives cut into rings) | https://unsplash.com/photos/black-round-fruits-on-white-and-blue-ceramic-bowl-u_8uu3yWPrg |
+| Red pepper, and green pepper (same rings recoloured) | https://unsplash.com/photos/a-pile-of-sliced-red-peppers-sitting-on-top-of-a-wooden-table-bVmM-VvKPQ4 |
+| Cherry tomato | https://unsplash.com/photos/2-sliced-tomato-on-white-surface-lDhhUl3Gp3Q |
+| Mozzarella | the earlier cut-out, lifted from one of the pizza photos above |
