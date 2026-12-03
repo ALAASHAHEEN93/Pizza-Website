@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#121010" />
   <title>Checkout — Forno Nero</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -84,6 +86,9 @@
               <p class="error" data-for="city"></p>
             </div>
             <div class="field span-2">
+              <p class="range-check" id="rangeCheck" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
               <label for="riderNote">Note for the rider <span class="opt">optional</span></label>
               <input id="riderNote" name="riderNote" placeholder="Floor, door code, ring twice…" />
             </div>
@@ -153,9 +158,24 @@
           </div>
         </fieldset>
 
-        <!-- 5. Payment -->
+        <!-- 5. Rewards & gift cards -->
         <fieldset class="co-step">
-          <legend><span class="step-num">5</span>Payment</legend>
+          <legend><span class="step-num">5</span>Rewards &amp; gift cards</legend>
+          <div class="reward-box" id="rewardBox"></div>
+          <div class="field gift-field">
+            <label for="giftCode">Gift card code <span class="opt">optional</span></label>
+            <div class="gift-row">
+              <input id="giftCode" name="giftCode" placeholder="FN-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="button" class="btn btn-ghost btn-sm" id="giftApply">Apply</button>
+            </div>
+            <p class="error" data-for="giftCode"></p>
+            <p class="gift-ok" id="giftOk" hidden></p>
+          </div>
+        </fieldset>
+
+        <!-- 6. Payment -->
+        <fieldset class="co-step">
+          <legend><span class="step-num">6</span>Payment</legend>
           <div class="choice-grid one-col">
             <label class="choice">
               <input type="radio" name="pay" value="on-arrival" checked />
@@ -187,8 +207,10 @@
         </div>
         <dl class="co-totals">
           <div><dt>Subtotal</dt><dd id="tSubtotal">€0.00</dd></div>
+          <div id="tRewardRow" class="minus" hidden><dt>Free pizza</dt><dd id="tReward"></dd></div>
           <div id="tDeliveryRow" hidden><dt>Delivery</dt><dd id="tDelivery">€2.50</dd></div>
           <div id="tTipRow" hidden><dt>Tip</dt><dd id="tTip">€0.00</dd></div>
+          <div id="tGiftRow" class="minus" hidden><dt>Gift card</dt><dd id="tGift"></dd></div>
           <div class="grand"><dt>Total</dt><dd id="tTotal">€0.00</dd></div>
         </dl>
         <p class="form-error" id="formError" role="alert"></p>
@@ -200,6 +222,7 @@
 
   <script src="restaurant.js"></script>
   <script src="orders.js"></script>
+  <script src="account.js"></script>
   <script src="checkout.js"></script>
 </body>
 </html>

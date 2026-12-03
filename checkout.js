@@ -25,11 +25,20 @@ const mode = () => form.elements.mode.value;
 const when = () => form.elements.when.value;
 
 // ---------- Money ----------
+let useReward = true;   // the free 10th pizza, when the stamp card is full
+let gift = null;        // { code, balance } once a gift card code is applied
+const round2 = (n) => Math.round(n * 100) / 100;
+const giftPurchases = () => cart.filter((c) => c.key.startsWith("gift-")).reduce((s, c) => s + c.price * c.qty, 0);
+
 function totals() {
   const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const reward = useReward && hasFreePizza() ? freePizzaValue(cart) : 0;
   const delivery = mode() === "delivery" && subtotal > 0 && subtotal < FREE_DELIVERY_FROM ? DELIVERY_FEE : 0;
-  const tip = Math.round(subtotal * Number(form.elements.tip.value)) / 100;
-  return { subtotal, delivery, tip, total: subtotal + delivery + tip };
+  const tip = Math.round((subtotal - reward) * Number(form.elements.tip.value)) / 100;
+  const due = subtotal - reward + delivery + tip;
+  // A gift card pays for food, not for other gift cards
+  const giftUsed = gift ? round2(Math.min(gift.balance, Math.max(0, due - giftPurchases()))) : 0;
+  return { subtotal, reward, delivery, tip, gift: giftUsed, total: round2(due - giftUsed) };
 }
 
 // ---------- Time slots ----------
@@ -114,6 +123,11 @@ function renderTotals() {
   $("#tDeliveryRow").hidden = mode() !== "delivery";
   $("#tDelivery").textContent = t.delivery ? euro(t.delivery) : "Free";
   $("#tTipRow").hidden = !t.tip;
+  $("#tRewardRow").hidden = !t.reward;
+  $("#tReward").textContent = "−" + euro(t.reward);
+  $("#tGiftRow").hidden = !t.gift;
+  $("#tGift").textContent = "−" + euro(t.gift);
+  renderReward();
   $("#tTip").textContent = euro(t.tip);
   $("#tTotal").textContent = euro(t.total);
   $("#placeBtn").textContent = cart.length ? `Place order · ${euro(t.total)}` : "Place order";
@@ -130,6 +144,95 @@ function refreshMode() {
   renderTotals();
 }
 
+// ---------- Stamp card reward ----------
+function renderReward() {
+  const box = $("#rewardBox");
+  const n = stampCount(), pizzas = cart.reduce((s, c) => s + pizzasIn(c) * c.qty, 0);
+  if (hasFreePizza() && freePizzaValue(cart)) {
+    box.innerHTML = `<label class="reward-toggle"><input type="checkbox" id="useReward" ${useReward ? "checked" : ""} />
+      <span><strong>Use your free pizza</strong><small>Your stamp card is full: ${euro(freePizzaValue(cart))} off the cheapest pizza in this order.</small></span></label>`;
+  } else if (hasFreePizza()) {
+    box.innerHTML = `<p class="reward-line">Your stamp card is full. Add a single pizza (not a deal) to get it free.</p>`;
+  } else {
+    box.innerHTML = `<p class="reward-line"><span class="mini-stamps" aria-hidden="true">${"●".repeat(n)}${"○".repeat(STAMPS_FOR_FREE - n)}</span>
+      ${pizzas ? `This order adds <strong>${pizzas} stamp${pizzas > 1 ? "s" : ""}</strong> to your card.` : "Pizzas in this order earn stamps."} ${n}/${STAMPS_FOR_FREE} so far.</p>`;
+  }
+}
+$("#rewardBox").addEventListener("change", (e) => {
+  if (e.target.id === "useReward") { useReward = e.target.checked; renderTotals(); }
+});
+
+// ---------- Gift card ----------
+function applyGift() {
+  const code = val("giftCode");
+  const err = form.querySelector('.error[data-for="giftCode"]');
+  const ok = $("#giftOk");
+  err.textContent = ""; ok.hidden = true; gift = null;
+  if (code) {
+    const card = findGiftCard(code);
+    if (!card) err.textContent = "We don't know that code. Gift cards work on the device they were bought on in this demo.";
+    else if (card.balance <= 0) err.textContent = "That gift card has been used up.";
+    else {
+      gift = { code: card.code, balance: card.balance };
+      ok.hidden = false;
+      ok.textContent = `✓ ${card.code}: ${euro(card.balance)} available`;
+    }
+  }
+  renderTotals();
+}
+$("#giftApply").addEventListener("click", applyGift);
+form.elements.giftCode.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyGift(); } });
+
+// ---------- Delivery range ----------
+// Looks the address up on OpenStreetMap (Nominatim, free, max ~1 request a second) and measures
+// the straight-line distance to the oven. If the lookup fails we don't block the order.
+let range = { key: "", km: null, state: "idle" };
+const addressKey = () => [val("street"), val("postcode"), val("city")].join("|").toLowerCase();
+let rangeTimer;
+function scheduleRangeCheck() {
+  clearTimeout(rangeTimer);
+  if (mode() !== "delivery" || val("street").length < 3 || val("city").length < 2) { renderRange(); return; }
+  rangeTimer = setTimeout(checkRange, 900);
+}
+async function checkRange() {
+  const key = addressKey();
+  if (key === range.key && range.state !== "error") return renderRange();
+  range = { key, km: null, state: "checking" };
+  renderRange();
+  try {
+    const q = new URLSearchParams({ format: "json", limit: "1", street: val("street"), postalcode: val("postcode"), city: val("city") });
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, { headers: { "Accept-Language": navigator.language || "en" } });
+    const [hit] = await res.json();
+    if (key !== addressKey()) return; // address changed while we were looking
+    range = hit
+      ? { key, km: distanceKm({ lat: RESTAURANT.lat, lng: RESTAURANT.lng }, { lat: +hit.lat, lng: +hit.lon }), state: "found" }
+      : { key, km: null, state: "unknown" };
+  } catch {
+    range = { key, km: null, state: "error" };
+  }
+  renderRange();
+}
+const outOfRange = () => mode() === "delivery" && range.state === "found" && range.key === addressKey() && range.km > RESTAURANT.deliveryKm;
+function renderRange() {
+  const el = $("#rangeCheck");
+  const fresh = range.key === addressKey();
+  el.className = "range-check";
+  if (!fresh || range.state === "idle") { el.textContent = ""; return; }
+  if (range.state === "checking") { el.classList.add("is-checking"); el.textContent = "Checking if we deliver there…"; return; }
+  if (range.state === "found") {
+    const ok = range.km <= RESTAURANT.deliveryKm;
+    el.classList.add(ok ? "is-ok" : "is-out");
+    el.textContent = ok
+      ? `✓ About ${range.km.toFixed(1)} km from the oven. We deliver there.`
+      : `✗ About ${range.km.toFixed(1)} km away, outside our ${RESTAURANT.deliveryKm} km delivery area. Pickup is always an option.`;
+    return;
+  }
+  el.textContent = range.state === "unknown"
+    ? "We couldn't find that address on the map. We'll call you if it's outside our area."
+    : "Couldn't check the address right now. We'll call you if it's outside our area.";
+}
+["street", "postcode", "city"].forEach((n) => form.elements[n].addEventListener("input", scheduleRangeCheck));
+
 // ---------- Validation ----------
 function check() {
   const errors = {};
@@ -140,6 +243,7 @@ function check() {
     if (val("street").length < 3) errors.street = "Where should we bring it?";
     if (!/^[A-Za-z0-9 -]{3,10}$/.test(val("postcode"))) errors.postcode = "Please enter your postcode.";
     if (val("city").length < 2) errors.city = "Please enter your city.";
+    if (!errors.street && outOfRange()) errors.street = `Sorry, that's outside our ${RESTAURANT.deliveryKm} km delivery area. Try pickup instead?`;
   }
   if (mode() === "dinein" && val("tableNo") && !/^\d{1,3}$/.test(val("tableNo"))) errors.tableNo = "Table numbers are on the little card on your table.";
   if (when() === "later" && !val("slot")) errors.slot = "Please choose a time slot.";
@@ -181,7 +285,7 @@ form.addEventListener("input", (e) => {
 });
 
 form.addEventListener("change", (e) => {
-  if (e.target.name === "mode") refreshMode();
+  if (e.target.name === "mode") { refreshMode(); scheduleRangeCheck(); }
   if (e.target.name === "when") refreshTimes();
   if (e.target.name === "tip") renderTotals();
 });
@@ -214,6 +318,18 @@ function confirmOrder() {
     items: cart.map((c) => ({ ...c })),
     totals: totals(),
   };
+  // Stamp card: a full card pays for one pizza, every other pizza earns a stamp
+  const t = order.totals;
+  const pizzas = cart.reduce((s, c) => s + pizzasIn(c) * c.qty, 0);
+  const before = stampCount();
+  const after = (t.reward ? before - STAMPS_FOR_FREE : before) + pizzas - (t.reward ? 1 : 0);
+  setStamps(after);
+  order.stamps = { earned: pizzas - (t.reward ? 1 : 0), total: Math.max(0, after), redeemed: !!t.reward };
+  // Gift cards: spend the applied one, issue a code for each one bought
+  if (t.gift && gift) { spendGiftCard(gift.code, t.gift); order.giftUsed = gift.code; }
+  order.giftCards = cart.filter((c) => c.key.startsWith("gift-"))
+    .flatMap((c) => Array.from({ length: c.qty }, () => issueGiftCard(c.price)))
+    .map((g) => ({ code: g.code, amount: g.amount }));
   saveOrder(order);
   cart = [];
   saveCart();

@@ -7,6 +7,11 @@
   <title>Forno Nero — Wood-fired pizza, built your way</title>
   <meta name="description" content="Wood-fired Neapolitan pizza. Pick a signature pie or build your own, topping by topping." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Forno Nero" />
   <!-- Link previews (WhatsApp, Instagram, Facebook, X). Once the site has a domain, make og:image and og:url full https:// addresses. -->
   <meta property="og:type" content="restaurant" />
   <meta property="og:site_name" content="Forno Nero" />
@@ -18,11 +23,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
   <!-- Phone splash: shown once per visit, decided before first paint -->
   <script>
     try {
-      if (matchMedia("(max-width: 760px)").matches && !sessionStorage.getItem("fn-splash")) document.documentElement.classList.add("splash-on");
+      if ((matchMedia("(max-width: 760px)").matches || matchMedia("(display-mode: standalone)").matches) && !sessionStorage.getItem("fn-splash")) document.documentElement.classList.add("splash-on");
     } catch (e) {}
   </script>
 </head>
@@ -112,6 +118,15 @@
         <span>Margherita</span><i>✦</i><span>Diavola</span><i>✦</i><span>Verde</span><i>✦</i><span>Napoletana</span><i>✦</i><span>Capricciosa</span><i>✦</i><span>Build your own</span><i>✦</i>
       </div>
     </div>
+
+    <!-- ========== DEALS ========== -->
+    <section class="section deals" id="deals">
+      <div class="section-head">
+        <h2>Tonight's <span class="red">deals.</span></h2>
+        <p>Bundles we put together so you don't have to. One tap adds the whole lot to your order, discount included.</p>
+      </div>
+      <ul class="deal-grid" id="dealGrid"></ul>
+    </section>
 
     <!-- ========== MENU ========== -->
     <section class="section" id="menu">
@@ -205,6 +220,7 @@
             <div class="sum-links">
               <button class="r-link" id="undoBtn">↶ Undo last change</button>
               <button class="r-link" id="clearBtn">Clear pie</button>
+              <button class="r-link" id="favBtn">♡ Save as favourite</button>
             </div>
           </div>
         </aside>
@@ -231,6 +247,51 @@
       <ul class="extras-grid" id="extrasPanel" role="tabpanel" aria-labelledby="tab-sides"></ul>
     </section>
 
+    <!-- ========== YOUR FORNO: stamps, order again, favourites, gift cards ========== -->
+    <section class="section yours" id="yours">
+      <div class="section-head">
+        <h2>Your <span class="red">Forno.</span></h2>
+        <p>Your stamp card, your last order and the pizzas you've saved, kept on this device. Every 10th pizza is on us.</p>
+      </div>
+      <div class="yours-grid">
+        <article class="stamp-card" id="stampCard" aria-labelledby="stampTitle">
+          <p class="eyebrow">Stamp card</p>
+          <h3 id="stampTitle">10th pizza <span class="red">free.</span></h3>
+          <ol class="stamps" id="stamps" aria-label="Stamps collected"></ol>
+          <p class="stamp-note" id="stampNote"></p>
+        </article>
+
+        <article class="again-card" id="againCard" aria-labelledby="againTitle">
+          <p class="eyebrow">Order again</p>
+          <h3 id="againTitle">Last time</h3>
+          <div id="againBody"></div>
+        </article>
+
+        <article class="fav-card" aria-labelledby="favTitle">
+          <p class="eyebrow">Favourites</p>
+          <h3 id="favTitle">Pizzas you built</h3>
+          <ul class="fav-list" id="favList"></ul>
+          <p class="muted small" id="favEmpty">Build a pizza and tap <strong>♡ Save as favourite</strong>. It'll wait here for next time.</p>
+        </article>
+
+        <article class="gift-card" aria-labelledby="giftTitle">
+          <div class="gift-visual" aria-hidden="true">
+            <span class="gift-logo">FORNO <span>NERO</span></span>
+            <span class="gift-amount" id="giftPreview">€50</span>
+            <span class="gift-chip">Gift card</span>
+          </div>
+          <div class="gift-body">
+            <p class="eyebrow">Gift cards</p>
+            <h3 id="giftTitle">Give someone <span class="red">pizza.</span></h3>
+            <p class="muted small">Pay for it with your order. You get a code they can use at checkout, on any order, until it runs out.</p>
+            <div class="gift-amounts" id="giftAmounts" role="radiogroup" aria-label="Gift card amount"></div>
+            <button class="btn btn-red btn-sm" id="giftAdd">Add gift card to order</button>
+            <ul class="gift-owned" id="giftOwned"></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- ========== STORY ========== -->
     <section class="section story" id="story">
       <div class="story-text">
@@ -245,6 +306,22 @@
         <li><span class="num">03</span><h4>The fire</h4><p>Oak wood at 485°C. Leopard-spotted crust in 90 seconds.</p></li>
       </ul>
     </section>
+
+    <!-- ========== GALLERY ========== -->
+    <section class="section gallery-section" aria-labelledby="galleryTitle">
+      <div class="section-head">
+        <h2 id="galleryTitle">Inside the <span class="red">oven.</span></h2>
+        <p>Flour on the counter, oak in the fire, pies on the peel. Tap a photo to see it big.</p>
+      </div>
+      <ul class="gallery" id="gallery"></ul>
+    </section>
+    <dialog class="lightbox" id="lightbox" aria-label="Photo">
+      <img id="lightboxImg" alt="" />
+      <p id="lightboxCap"></p>
+      <button class="round" id="lightboxPrev" aria-label="Previous photo">←</button>
+      <button class="round" id="lightboxNext" aria-label="Next photo">→</button>
+      <button class="round lightbox-close" id="lightboxClose" aria-label="Close photo">×</button>
+    </dialog>
 
     <!-- ========== REVIEWS ========== -->
     <section class="section reviews">
@@ -303,6 +380,10 @@
         <div><dt>Hours</dt><dd id="visitHours"></dd></div>
         <div><dt>Contact</dt><dd id="visitContact"></dd></div>
       </dl>
+      <div class="delivery-map-wrap">
+        <div class="delivery-map" id="deliveryMap" role="img" aria-label="Map of our delivery area"></div>
+        <p class="map-caption"><span class="ring" aria-hidden="true"></span>We deliver anywhere inside the circle. Not sure? Checkout checks your address for you.</p>
+      </div>
     </section>
   </main>
 
@@ -318,6 +399,7 @@
           <a href="#build" class="btn btn-red">Build a pizza</a>
           <a href="#menu" class="link-arrow">See the signatures <span aria-hidden="true">↗</span></a>
         </div>
+        <button class="install-btn" id="installBtn" hidden><span aria-hidden="true">▣</span> Add Forno Nero to your home screen</button>
       </div>
       <nav class="footer-col" aria-label="Footer">
         <h3>Explore</h3>
@@ -327,6 +409,8 @@
           <li><a href="#sides">Sides &amp; drinks</a></li>
           <li><a href="#story">Our oven</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#deals">Deals</a></li>
+          <li><a href="#yours">Stamp card &amp; gift cards</a></li>
           <li><a href="order.html">Track an order</a></li>
         </ul>
       </nav>
@@ -367,8 +451,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="restaurant.js"></script>
   <script src="orders.js"></script>
+  <script src="account.js"></script>
   <script src="pizza-art.js"></script>
   <script src="script.js"></script>
 </body>

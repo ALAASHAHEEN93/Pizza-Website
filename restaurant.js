@@ -8,6 +8,11 @@ const RESTAURANT = {
   city: "Your City",
   phone: "+00 123 456 789",
   email: "hello@forno-nero.example",
+  // Where the oven is, for the delivery map and the "do you deliver to me?" check.
+  // Placeholder: set these to the restaurant's real location (right-click it in Google Maps to copy them).
+  lat: 40.8518,
+  lng: 14.2681,
+  deliveryKm: 3,
   // Opening hours per weekday (0 = Sunday) as ["HH:MM", "HH:MM"], or null when closed
   hours: {
     0: ["13:00", "21:00"],

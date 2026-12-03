@@ -1,0 +1,20 @@
+{
+  "name": "Forno Nero — Wood-fired pizza",
+  "short_name": "Forno Nero",
+  "description": "Wood-fired Neapolitan pizza. Pick a signature pie or build your own, topping by topping.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120d0b",
+  "theme_color": "#121010",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Build a pizza", "url": "index.html#build" },
+    { "name": "Track my order", "url": "order.html" }
+  ]
+}

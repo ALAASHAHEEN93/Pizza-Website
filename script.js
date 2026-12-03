@@ -86,6 +86,27 @@ const EXTRAS = {
   ],
 };
 
+// Bundles: one cart line at the bundle price. Items are "signature id" or "category:extra id"
+const DEALS = [
+  { id: "solo", name: "Lunch for one", tag: "Tue–Fri lunch", price: 13,
+    pizzas: ["napoletana"], extras: ["drinks:cola"], desc: "A Napoletana and a cold drink. Quick, honest, done." },
+  { id: "duo", name: "The Duo", tag: "For two", price: 29, hot: true,
+    pizzas: ["margherita", "diavola"], extras: ["sides:garlic-bread", "drinks:lemonade", "drinks:lemonade"], desc: "One classic, one spicy, bread to share and two lemonades." },
+  { id: "family", name: "Family Friday", tag: "Feeds 4", price: 52,
+    pizzas: ["margherita", "capricciosa", "verde"], extras: ["sides:garlic-bread-cheese", "desserts:tiramisu", "desserts:tiramisu"], desc: "Three pizzas, cheesy garlic bread and tiramisù for afters." },
+];
+
+// Photos for the "Inside the oven" gallery.
+// Placeholders: swap in photos of your own oven, team and dining room (e.g. images/gallery/oven.jpg).
+const GALLERY = [
+  { src: "images/rustica.jpg", cap: "Leopard spots from 90 seconds of oak fire", wide: true },
+  { src: "images/crust.jpg", cap: "48-hour dough, stretched by hand" },
+  { src: "images/margherita.jpg", cap: "Margherita, straight off the peel" },
+  { src: "images/diavola.jpg", cap: "Salami that crisps into little cups" },
+  { src: "images/verde.jpg", cap: "Garlic cream and greens for the Verde" },
+  { src: "images/capricciosa.jpg", cap: "The Capricciosa, everyone's favourite", wide: true },
+];
+
 // ---------- Helpers ----------
 const $ = (s, el = document) => el.querySelector(s);
 const euro = (n) => "€" + n.toFixed(2);
@@ -376,7 +397,7 @@ function initExtras() {
     if (!btn) return;
     const [cat, id] = btn.dataset.extra.split(":");
     const x = EXTRAS[cat].find((it) => it.id === id);
-    addToCart({ key: "x-" + x.id, name: x.name, detail: x.desc.split(".")[0], price: x.price, img: markImg(x.mark) });
+    addToCart({ key: "x-" + x.id, name: x.name, detail: x.desc.split(".")[0], price: x.price, img: markImg(x.mark), pizzas: 0 });
     toast(`${x.name} added to your order`);
   });
   show(tabs[0]);
@@ -403,7 +424,7 @@ function addToCart(item) {
 }
 
 function addSignatureToCart(sig) {
-  addToCart({ key: sig.id, name: sig.name, detail: sig.chips.join(", "), price: sig.price, img: sig.img });
+  addToCart({ key: sig.id, name: sig.name, detail: sig.chips.join(", "), price: sig.price, img: sig.img, pizzas: 1 });
   toast(`${sig.name} added to your order`);
 }
 
@@ -464,6 +485,8 @@ function portions(p = pie()) {
 }
 const pricePie = (p) => sizeOf(p).base + Object.entries(portions(p)).reduce((s, [t, n]) => s + TOPPINGS[t].price * n, 0);
 const sizeText = (p) => `${sizeOf(p).label} ${sizeOf(p).inch}"`;
+const pieDetail = (p) => `${sizeOf(p).inch}" · ${sauceName(p)} · ${
+  Object.entries(portions(p)).map(([t, n]) => TOPPINGS[t].name + (n > 1 ? ` ×${n}` : "")).join(", ") || "No toppings"}`;
 
 // Undo: snapshot the current pie before every change
 const history = [];
@@ -782,9 +805,8 @@ $("#receipt").addEventListener("click", (e) => {
   }
   if (id === "addBill") {
     for (const p of state.pies) {
-      const tops = Object.entries(portions(p)).map(([t, n]) => TOPPINGS[t].name + (n > 1 ? ` ×${n}` : "")).join(", ") || "No toppings";
-      addToCart({ key: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: `${sizeOf(p).label} custom pizza`, detail: `${sizeOf(p).inch}" · ${sauceName(p)} · ${tops}`,
-        price: pricePie(p), pie: structuredClone(p) });
+      addToCart({ key: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: `${sizeOf(p).label} custom pizza`, detail: pieDetail(p),
+        price: pricePie(p), pie: structuredClone(p), pizzas: 1 });
     }
     unbox();
     state.pies = [newPie()];
@@ -882,6 +904,251 @@ function updateFooterStatus() {
     : `<span class="dot" aria-hidden="true"></span>Closed${s.opensAt ? ` · opens ${s.opensDay} ${s.opensAt}` : ""}`;
 }
 
+// ---------- Deals ----------
+const findItem = (ref) => {
+  if (!ref.includes(":")) { const s = SIGNATURES.find((x) => x.id === ref); return { name: s.name, price: s.price, img: s.img }; }
+  const [cat, id] = ref.split(":");
+  const x = EXTRAS[cat].find((it) => it.id === id);
+  return { name: x.name, price: x.price, img: markImg(x.mark) };
+};
+// "2× House lemonade" style list, keeping the order items first appear in
+function dealLines(deal) {
+  const counted = new Map();
+  for (const ref of [...deal.pizzas, ...deal.extras]) counted.set(ref, (counted.get(ref) || 0) + 1);
+  return [...counted].map(([ref, n]) => `${n > 1 ? `${n}× ` : ""}${findItem(ref).name}`);
+}
+const dealFull = (deal) => [...deal.pizzas, ...deal.extras].reduce((s, ref) => s + findItem(ref).price, 0);
+
+function initDeals() {
+  $("#dealGrid").innerHTML = DEALS.map((d) => {
+    const full = dealFull(d);
+    return `
+    <li class="deal${d.hot ? " is-hot" : ""}">
+      <div class="deal-pies" aria-hidden="true">${d.pizzas.map((id, i) => `<img src="${findItem(id).img}" alt="" style="--i:${i}" loading="lazy" />`).join("")}</div>
+      <span class="deal-save">Save ${euro(full - d.price)}</span>
+      <p class="deal-tag">${d.tag}</p>
+      <h3>${d.name}</h3>
+      <p class="deal-desc">${d.desc}</p>
+      <ul class="deal-items">${dealLines(d).map((l) => `<li>${l}</li>`).join("")}</ul>
+      <div class="deal-foot">
+        <p class="deal-price"><strong>${euro(d.price)}</strong><s>${euro(full)}</s></p>
+        <button class="btn btn-red btn-sm" data-deal="${d.id}" aria-label="Add the ${d.name} deal to your order, ${euro(d.price)}">Add the deal</button>
+      </div>
+    </li>`;
+  }).join("");
+  $("#dealGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-deal]");
+    if (!btn) return;
+    const d = DEALS.find((x) => x.id === btn.dataset.deal);
+    addToCart({ key: "deal-" + d.id, name: `${d.name} deal`, detail: dealLines(d).join(", "), price: d.price,
+      img: findItem(d.pizzas[0]).img, pizzas: d.pizzas.length, combo: true });
+    toast(`${d.name} added: ${dealLines(d).length} items, one tap`);
+  });
+}
+
+// ---------- Your Forno: stamp card, order again, favourites, gift cards ----------
+function renderStamps() {
+  const n = stampCount();
+  const shown = Math.min(n, STAMPS_FOR_FREE);
+  $("#stamps").innerHTML = Array.from({ length: STAMPS_FOR_FREE + 1 }, (_, i) => {
+    const free = i === STAMPS_FOR_FREE;
+    const on = free ? n >= STAMPS_FOR_FREE : i < shown;
+    return `<li class="${on ? "on" : ""}${free ? " free" : ""}" style="--r:${(i * 37) % 24 - 12}deg"><span>${free ? "Free" : on ? "F." : i + 1}</span></li>`;
+  }).join("");
+  $("#stamps").setAttribute("aria-label", `${shown} of ${STAMPS_FOR_FREE} stamps collected`);
+  $("#stampNote").innerHTML = n >= STAMPS_FOR_FREE
+    ? `<strong>Your next pizza is free.</strong> We take it off at checkout.`
+    : n === 0 ? "One stamp for every pizza you order. Fill the card and the 10th is on us."
+    : `${STAMPS_FOR_FREE - n} more pizza${STAMPS_FOR_FREE - n > 1 ? "s" : ""} until a free one.`;
+}
+
+function renderAgain() {
+  const last = loadOrders()[0];
+  const body = $("#againBody");
+  if (!last) {
+    body.innerHTML = `<p class="muted small">Nothing yet. Once you've ordered, getting the same again is one tap.</p>`;
+    return;
+  }
+  const when = new Date(last.placedAt).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  body.innerHTML = `
+    <p class="again-meta mono">${last.number} · ${when}</p>
+    <ul class="again-items">${last.items.slice(0, 4).map((c) => `<li><b>${c.qty}×</b> ${c.name}</li>`).join("")}
+      ${last.items.length > 4 ? `<li class="muted">+ ${last.items.length - 4} more</li>` : ""}</ul>
+    <div class="again-foot">
+      <strong>${euro(last.items.reduce((s, c) => s + c.price * c.qty, 0))}</strong>
+      <button class="btn btn-red btn-sm" id="againBtn">Order this again</button>
+    </div>`;
+}
+
+function renderFavourites() {
+  const favs = loadFavourites();
+  $("#favEmpty").hidden = favs.length > 0;
+  const list = $("#favList");
+  list.innerHTML = favs.map((f) => `
+    <li data-fav="${f.id}">
+      <div class="thumb pizza" aria-hidden="true"></div>
+      <div class="fav-text"><strong>${f.name}</strong><span>${pieDetail(f)}</span></div>
+      <span class="price">${euro(pricePie(f))}</span>
+      <div class="fav-actions">
+        <button class="add-round" data-fav-add aria-label="Add ${f.name} to order">+</button>
+        <button class="r-link" data-fav-edit>Edit</button>
+        <button class="r-link" data-fav-del aria-label="Remove ${f.name} from favourites">Remove</button>
+      </div>
+    </li>`).join("");
+  list.querySelectorAll("[data-fav]").forEach((li, i) => renderPizza($(".pizza", li), favs[i].sauce, favs[i].pieces));
+}
+
+let giftAmount = 50;
+const giftImg = "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="28" fill="#d93a22"/><rect x="12" y="19" width="32" height="20" rx="3" fill="none" stroke="#fff8f0" stroke-width="2.5"/><path d="M12 25h32" stroke="#fff8f0" stroke-width="2.5"/></svg>`);
+
+function renderGifts() {
+  $("#giftAmounts").innerHTML = GIFT_AMOUNTS.map((a) =>
+    `<button role="radio" aria-checked="${a === giftAmount}" data-gift="${a}">€${a}</button>`).join("");
+  $("#giftPreview").textContent = `€${giftAmount}`;
+  const owned = loadGiftCards().filter((g) => g.balance > 0);
+  $("#giftOwned").innerHTML = owned.length
+    ? `<li class="muted small">Your gift cards</li>` + owned.map((g) => `
+      <li><code>${g.code}</code><span>${euro(g.balance)} left</span><button class="r-link" data-copy="${g.code}">Copy</button></li>`).join("")
+    : "";
+}
+
+function saveFavourite() {
+  const p = pie();
+  if (!p.sauce && !p.pieces.length) return toast("Add a sauce or some toppings first");
+  const sig = (x) => JSON.stringify([x.size, x.sauce, portions(x)]);
+  const favs = loadFavourites();
+  if (favs.some((f) => sig(f) === sig(p))) return toast("That one's already in your favourites");
+  const tops = Object.entries(portions(p)).sort((a, b) => b[1] - a[1]).map(([t]) => TOPPINGS[t].name.toLowerCase());
+  const name = tops.length ? (tops.length > 1 ? `${tops[0]} & ${tops[1]}` : tops[0]) : `${sauceName(p)} only`;
+  favs.unshift({ id: Date.now().toString(36), name: name[0].toUpperCase() + name.slice(1), size: p.size, sauce: p.sauce, pieces: structuredClone(p.pieces), savedAt: Date.now() });
+  saveFavourites(favs);
+  renderFavourites();
+  const btn = $("#favBtn");
+  btn.textContent = "♥ Saved";
+  setTimeout(() => { btn.textContent = "♡ Save as favourite"; }, 2000);
+  toast("Saved. Find it under Your Forno");
+}
+
+function initYours() {
+  renderStamps(); renderAgain(); renderFavourites(); renderGifts();
+  $("#favBtn").addEventListener("click", saveFavourite);
+
+  $("#againCard").addEventListener("click", (e) => {
+    if (e.target.id !== "againBtn") return;
+    for (const item of loadOrders()[0].items.filter((c) => !c.key.startsWith("gift-"))) { // gift cards aren't re-bought
+      const same = cart.find((c) => c.key === item.key);
+      if (same) same.qty += item.qty; else cart.push({ ...item });
+    }
+    renderCart();
+    openDrawer();
+  });
+
+  $("#favList").addEventListener("click", (e) => {
+    const li = e.target.closest("[data-fav]");
+    if (!li) return;
+    const favs = loadFavourites();
+    const f = favs.find((x) => x.id === li.dataset.fav);
+    if (e.target.closest("[data-fav-add]")) {
+      addToCart({ key: "fav-" + f.id, name: f.name, detail: pieDetail(f), price: pricePie(f), pie: { size: f.size, sauce: f.sauce, pieces: f.pieces }, pizzas: 1 });
+      toast(`${f.name} added to your order`);
+    } else if (e.target.closest("[data-fav-edit]")) {
+      if (state.boxed) unbox();
+      snapshot();
+      Object.assign(pie(), { size: f.size, sauce: f.sauce, pieces: structuredClone(f.pieces) });
+      renderAll({ animateFrom: 0, spread: true });
+      $("#build").scrollIntoView({ behavior: "smooth" });
+      toast(`${f.name} is back on the prep table`);
+    } else if (e.target.closest("[data-fav-del]")) {
+      saveFavourites(favs.filter((x) => x !== f));
+      renderFavourites();
+    }
+  });
+
+  $("#giftAmounts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-gift]");
+    if (!b) return;
+    giftAmount = Number(b.dataset.gift);
+    renderGifts();
+  });
+  $("#giftAdd").addEventListener("click", () => {
+    addToCart({ key: `gift-${giftAmount}`, name: `Gift card €${giftAmount}`, detail: "Code issued when you order", price: giftAmount, img: giftImg, pizzas: 0 });
+    toast(`€${giftAmount} gift card added to your order`);
+  });
+  $("#giftOwned").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast("Code copied"); } catch { toast(b.dataset.copy); }
+  });
+}
+
+// ---------- Gallery + lightbox ----------
+function initGallery() {
+  $("#gallery").innerHTML = GALLERY.map((g, i) => `
+    <li class="${g.wide ? "wide" : ""}"><button data-photo="${i}" aria-label="Open photo: ${g.cap}">
+      <img src="${g.src}" alt="${g.cap}" loading="lazy" /><span>${g.cap}</span></button></li>`).join("");
+  const box = $("#lightbox");
+  let at = 0;
+  const show = (i) => {
+    at = (i + GALLERY.length) % GALLERY.length;
+    $("#lightboxImg").src = GALLERY[at].src;
+    $("#lightboxImg").alt = GALLERY[at].cap;
+    $("#lightboxCap").textContent = `${GALLERY[at].cap} · ${at + 1} / ${GALLERY.length}`;
+  };
+  $("#gallery").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-photo]");
+    if (!b) return;
+    show(Number(b.dataset.photo));
+    box.showModal();
+  });
+  $("#lightboxPrev").addEventListener("click", () => show(at - 1));
+  $("#lightboxNext").addEventListener("click", () => show(at + 1));
+  $("#lightboxClose").addEventListener("click", () => box.close());
+  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") show(at - 1);
+    if (e.key === "ArrowRight") show(at + 1);
+  });
+}
+
+// ---------- Delivery map (Leaflet + OpenStreetMap, drawn when it scrolls into view) ----------
+function initMap() {
+  const el = $("#deliveryMap");
+  if (!window.L) { el.closest(".delivery-map-wrap").hidden = true; return; }
+  new IntersectionObserver(([entry], obs) => {
+    if (!entry.isIntersecting) return;
+    obs.disconnect();
+    const home = [RESTAURANT.lat, RESTAURANT.lng];
+    const map = L.map(el, { scrollWheelZoom: false }).setView(home, 13);
+    // Standard OpenStreetMap tiles (free, attribution required), darkened in CSS to match the site
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, className: "map-tiles",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    L.circle(home, { radius: RESTAURANT.deliveryKm * 1000, color: "#ff7d5e", weight: 2, fillColor: "#d93a22", fillOpacity: 0.14, dashArray: "6 6" }).addTo(map);
+    L.marker(home, { icon: L.divIcon({ className: "map-pin", html: "<span>F.</span>", iconSize: [40, 40], iconAnchor: [20, 20] }), title: "Forno Nero" })
+      .addTo(map).bindPopup(`<strong>Forno Nero</strong><br />${RESTAURANT.address}`);
+    map.fitBounds(L.latLng(home).toBounds(RESTAURANT.deliveryKm * 2000), { padding: [16, 16] });
+  }, { rootMargin: "200px" }).observe(el);
+}
+
+// ---------- Install as an app ----------
+function initInstall() {
+  const btn = $("#installBtn");
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (standalone) return;
+  let deferred = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+  addEventListener("appinstalled", () => { btn.hidden = true; toast("Forno Nero is on your home screen"); });
+  // iPhone and iPad have no install prompt: explain the Share menu instead
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) btn.hidden = false;
+  btn.addEventListener("click", async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true; }
+    else toast("Tap the Share button, then “Add to Home Screen”");
+  });
+}
+
 // ---------- Mobile nav ----------
 const navToggle = $("#navToggle");
 function setNav(open) {
@@ -924,6 +1191,11 @@ initHero();
 initMenu();
 initFilters();
 initExtras();
+initDeals();
+initYours();
+initGallery();
+initMap();
+initInstall();
 renderToppingPalette();
 renderAll();
 renderCart();

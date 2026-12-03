@@ -35,14 +35,30 @@ function renderStatic() {
 
   const t = order.totals;
   const rows = [["Subtotal", euro(t.subtotal)]];
+  if (t.reward) rows.push(["Free pizza", "−" + euro(t.reward)]);
   if (delivery) rows.push(["Delivery", t.delivery ? euro(t.delivery) : "Free"]);
   if (t.tip) rows.push(["Tip", euro(t.tip)]);
+  if (t.gift) rows.push(["Gift card", "−" + euro(t.gift)]);
   rows.push(["Total", euro(t.total)]);
   $("#orderTotals").innerHTML = rows.map(([k, v], i) => `<div${i === rows.length - 1 ? ' class="grand"' : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
   const notes = [order.kitchenNote && `Kitchen: ${order.kitchenNote}`, order.riderNote && `Rider: ${order.riderNote}`].filter(Boolean);
   $("#orderNotes").hidden = !notes.length;
   $("#orderNotes").textContent = notes.join(" · ");
+
+  // Stamps earned and gift card codes bought with this order
+  const extras = [];
+  if (order.stamps) {
+    const n = Math.min(order.stamps.total, STAMPS_FOR_FREE);
+    extras.push(`<div class="done-stamps"><span class="mini-stamps" aria-hidden="true">${"●".repeat(n)}${"○".repeat(STAMPS_FOR_FREE - n)}</span>
+      <p>${order.stamps.redeemed ? "Your free pizza is in this order. " : ""}${order.stamps.earned > 0 ? `+${order.stamps.earned} stamp${order.stamps.earned > 1 ? "s" : ""}. ` : ""}${
+        order.stamps.total >= STAMPS_FOR_FREE ? "<strong>Your card is full: the next pizza is free.</strong>" : `${STAMPS_FOR_FREE - order.stamps.total} more until a free pizza.`}</p></div>`);
+  }
+  if (order.giftCards?.length) {
+    extras.push(`<div class="done-gifts"><p><strong>Your gift card${order.giftCards.length > 1 ? "s" : ""}</strong> (we hand over the printed card${order.giftCards.length > 1 ? "s" : ""} with your order)</p>
+      <ul>${order.giftCards.map((g) => `<li><code>${esc(g.code)}</code><span>${euro(g.amount)}</span></li>`).join("")}</ul></div>`);
+  }
+  $("#orderExtras").innerHTML = extras.join("");
 
   const phone = $("#orderPhone");
   phone.textContent = RESTAURANT.phone;
@@ -89,7 +105,7 @@ $("#reorderBtn").addEventListener("click", () => {
   const CART_KEY = "forno-nero-cart";
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch {}
-  for (const item of order.items) {
+  for (const item of order.items.filter((c) => !c.key.startsWith("gift-"))) { // gift cards aren't re-bought
     const same = cart.find((c) => c.key === item.key);
     if (same) same.qty += item.qty; else cart.push({ ...item });
   }

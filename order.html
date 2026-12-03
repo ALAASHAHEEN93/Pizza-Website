@@ -7,6 +7,8 @@
   <meta name="robots" content="noindex" />
   <title>Your order — Forno Nero</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -42,6 +44,7 @@
       <ul class="done-items" id="orderItems"></ul>
       <dl class="done-totals" id="orderTotals"></dl>
       <p class="done-note" id="orderNotes" hidden></p>
+      <div id="orderExtras"></div>
 
       <div class="done-actions">
         <button type="button" class="btn btn-red" id="reorderBtn">Order this again</button>
@@ -60,6 +63,7 @@
 
   <script src="restaurant.js"></script>
   <script src="orders.js"></script>
+  <script src="account.js"></script>
   <script src="order.js"></script>
 </body>
 </html>
