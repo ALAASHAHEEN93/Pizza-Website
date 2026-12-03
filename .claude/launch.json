@@ -30,6 +30,17 @@
         "5175"
       ],
       "port": 5175
+    },
+    {
+      "name": "site-4",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5179"
+      ],
+      "port": 5179,
+      "autoPort": false
     }
   ]
 }
