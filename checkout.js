@@ -127,7 +127,8 @@ function renderTotals() {
 function refreshMode() {
   const delivery = mode() === "delivery";
   $("#addressFields").hidden = !delivery;
-  $("#payOnArrivalTitle").textContent = delivery ? "Pay at the door" : "Pay at pickup";
+  $("#tableFields").hidden = mode() !== "dinein";
+  $("#payOnArrivalTitle").textContent = { pickup: "Pay at pickup", dinein: "Pay at the table", delivery: "Pay at the door" }[mode()];
   refreshTimes();
   renderTotals();
 }
@@ -143,6 +144,7 @@ function check() {
     if (!/^[A-Za-z0-9 -]{3,10}$/.test(val("postcode"))) errors.postcode = "Please enter your postcode.";
     if (val("city").length < 2) errors.city = "Please enter your city.";
   }
+  if (mode() === "dinein" && val("tableNo") && !/^\d{1,3}$/.test(val("tableNo"))) errors.tableNo = "Table numbers are on the little card on your table.";
   if (when() === "later" && !val("slot")) errors.slot = "Please choose a time slot.";
   return errors;
 }
@@ -203,15 +205,19 @@ function confirmOrder() {
   const number = "FN-" + Math.floor(1000 + Math.random() * 9000);
 
   $("#doneName").textContent = val("name").split(" ")[0];
+  const dinein = mode() === "dinein";
+  const table = val("tableNo");
   $("#doneLede").textContent = delivery
     ? "Your pizza is going into the oven. Our rider will bring it to your door."
-    : "Your pizza is going into the oven. We'll have it ready at the counter.";
+    : dinein
+      ? `Your pizza is going into the oven. We'll bring it to ${table ? `table ${table}` : "your table"}${val("guests") ? ` for ${val("guests")}` : ""}.`
+      : "Your pizza is going into the oven. We'll have it ready at the counter.";
   $("#doneNumber").textContent = number;
   $("#doneWhenLabel").textContent = delivery ? "Arrives around" : "Ready around";
   $("#doneWhen").textContent = `${fmtDay(time)}, ${fmtTime(time)}`;
-  $("#doneWhereLabel").textContent = delivery ? "Delivering to" : "Pickup at";
-  $("#doneWhere").textContent = delivery ? `${val("street")}, ${val("postcode")} ${val("city")}` : ADDRESS;
-  $("#doneTotal").textContent = `${euro(t.total)} · pay ${delivery ? "at the door" : "at pickup"}`;
+  $("#doneWhereLabel").textContent = delivery ? "Delivering to" : dinein ? "Dine in at" : "Pickup at";
+  $("#doneWhere").textContent = delivery ? `${val("street")}, ${val("postcode")} ${val("city")}` : dinein && table ? `Table ${table} · ${ADDRESS}` : ADDRESS;
+  $("#doneTotal").textContent = `${euro(t.total)} · pay ${delivery ? "at the door" : dinein ? "at the table" : "at pickup"}`;
   $("#doneItems").innerHTML = cart.map((c) => `<li><span>${c.qty}× ${c.name}</span><span>${euro(c.price * c.qty)}</span></li>`).join("");
 
   cart = [];

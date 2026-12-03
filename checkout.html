@@ -25,12 +25,20 @@
         <!-- 1. Pickup or delivery -->
         <fieldset class="co-step">
           <legend><span class="step-num">1</span>How do you want it?</legend>
-          <div class="choice-grid">
+          <div class="choice-grid three">
             <label class="choice">
               <input type="radio" name="mode" value="pickup" checked />
               <span class="choice-body">
                 <strong>Pickup</strong>
                 <small>Ready in about 20 min · 12 Oven Street</small>
+                <em>Free</em>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="mode" value="dinein" />
+              <span class="choice-body">
+                <strong>Dine in</strong>
+                <small>We bring it to your table · 12 Oven Street</small>
                 <em>Free</em>
               </span>
             </label>
@@ -42,6 +50,20 @@
                 <em id="deliveryFeeLabel">€2.50 · free over €30</em>
               </span>
             </label>
+          </div>
+
+          <div class="field-grid" id="tableFields" hidden>
+            <div class="field">
+              <label for="tableNo">Table number <span class="opt">optional, if you're already here</span></label>
+              <input id="tableNo" name="tableNo" inputmode="numeric" placeholder="e.g. 7" />
+              <p class="error" data-for="tableNo"></p>
+            </div>
+            <div class="field">
+              <label for="guests">Guests</label>
+              <select id="guests" name="guests">
+                <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6+</option>
+              </select>
+            </div>
           </div>
 
           <div class="field-grid" id="addressFields" hidden>

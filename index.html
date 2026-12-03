@@ -69,7 +69,7 @@
     <section class="section builder-section" id="build">
       <div class="section-head builder-head">
         <h2>Build your <span class="red">pizza.</span></h2>
-        <p>Pick a sauce, then drag toppings onto your pizza, or tap one to scatter a handful. Tap a piece to remove it. When it looks right, bake it.</p>
+        <p>Pick a size and a sauce, then tap a topping to add a portion (tap again for extra) or drag single pieces on. Tap a piece to remove it. When it looks right, bake it.</p>
       </div>
 
       <div class="builder">
@@ -106,7 +106,12 @@
             </div>
           </div>
 
-          <p class="table-hint" id="tableHint">Choose a sauce or drag on your toppings</p>
+          <div class="size-switch" id="sizeSwitch" role="radiogroup" aria-label="Pizza size">
+            <button role="radio" data-size="S" aria-checked="false"><b>S</b><small>10" · €9</small></button>
+            <button role="radio" data-size="M" aria-checked="true"><b>M</b><small>12" · €12</small></button>
+            <button role="radio" data-size="L" aria-checked="false"><b>L</b><small>14" · €15</small></button>
+          </div>
+          <p class="table-hint" id="tableHint">Choose a sauce, then tap your toppings</p>
 
           <!-- Receipt overlay -->
           <div class="receipt-wrap" id="receiptWrap" hidden>
@@ -119,7 +124,7 @@
           <p class="mono muted" id="pieLabel">PIE 01</p>
           <h3 class="summary-title">Your pizza</h3>
           <dl class="spec">
-            <div><dt>Crust</dt><dd>12" hand-stretched</dd></div>
+            <div><dt>Crust</dt><dd id="sumSize">Medium 12" hand-stretched</dd></div>
             <div><dt>Sauce</dt><dd id="sumSauce">No sauce</dd></div>
           </dl>
           <div class="sum-toppings">
@@ -140,6 +145,12 @@
         </aside>
       </div>
     </section>
+
+    <!-- Sticky order bar on phones -->
+    <div class="build-bar" id="buildBar">
+      <div class="bar-text"><strong id="barPrice">€12.00</strong><span id="barInfo">Medium 12" · no toppings yet</span></div>
+      <button class="btn btn-red" id="barBake">Bake pizza</button>
+    </div>
 
     <!-- ========== STORY ========== -->
     <section class="section story" id="story">
