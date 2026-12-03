@@ -29,7 +29,9 @@
     <nav class="nav-links" id="navLinks" aria-label="Main">
       <a href="#menu">Menu</a>
       <a href="#build">Build your own</a>
+      <a href="#sides">Sides</a>
       <a href="#story">Our oven</a>
+      <a href="#faq">FAQ</a>
       <a href="#visit">Visit</a>
     </nav>
     <button class="cart-btn" id="cartBtn" aria-controls="drawer">Order <span class="badge" id="cartCount">0</span></button>
@@ -73,7 +75,15 @@
         <h2>The <span class="red">signatures.</span></h2>
         <p>Five pies we'd stake the oven on. Add one to your order, or tap <strong>Customize</strong> to send it to the prep table and make it yours.</p>
       </div>
+      <div class="filters" id="menuFilters" role="group" aria-label="Filter pizzas">
+        <button class="filter" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter" data-filter="veg" aria-pressed="false"><span class="diet-dot veg" aria-hidden="true"></span>Vegetarian</button>
+        <button class="filter" data-filter="spicy" aria-pressed="false"><span class="diet-dot spicy" aria-hidden="true"></span>Spicy</button>
+        <button class="filter" data-filter="meat" aria-pressed="false"><span class="diet-dot meat" aria-hidden="true"></span>With meat</button>
+        <span class="filter-note muted small">Gluten-free base on any pizza, +€2. Just ask in the order notes.</span>
+      </div>
       <div class="menu-grid" id="menuGrid"></div>
+      <p class="filter-empty muted" id="menuEmpty" hidden>No pizzas match that filter. Try building your own.</p>
     </section>
 
     <!-- ========== BUILDER ========== -->
@@ -163,6 +173,20 @@
       <button class="btn btn-red" id="barBake">Bake pizza</button>
     </div>
 
+    <!-- ========== SIDES, DESSERTS & DRINKS ========== -->
+    <section class="section" id="sides">
+      <div class="section-head">
+        <h2>On the <span class="red">side.</span></h2>
+        <p>Something to start, something sweet, something cold. Everything here goes straight into the same order.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Extras">
+        <button class="tab" role="tab" id="tab-sides" aria-controls="extrasPanel" aria-selected="true" data-cat="sides">Starters &amp; sides</button>
+        <button class="tab" role="tab" id="tab-desserts" aria-controls="extrasPanel" aria-selected="false" tabindex="-1" data-cat="desserts">Desserts</button>
+        <button class="tab" role="tab" id="tab-drinks" aria-controls="extrasPanel" aria-selected="false" tabindex="-1" data-cat="drinks">Drinks</button>
+      </div>
+      <ul class="extras-grid" id="extrasPanel" role="tabpanel" aria-labelledby="tab-sides"></ul>
+    </section>
+
     <!-- ========== STORY ========== -->
     <section class="section story" id="story">
       <div class="story-text">
@@ -185,6 +209,41 @@
         <figure><blockquote>"Built a pesto pie with way too many olives and it was perfect. The crust is unreal."</blockquote><figcaption>Lena M. · ★★★★★</figcaption></figure>
         <figure><blockquote>"Best Diavola in town, and I've tried them all. The spicy honey is a must."</blockquote><figcaption>Omar K. · ★★★★★</figcaption></figure>
         <figure><blockquote>"My kids build their own pizzas every Friday now. It's become a family ritual."</blockquote><figcaption>Sara T. · ★★★★★</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ========== FAQ ========== -->
+    <section class="section faq" id="faq">
+      <div class="faq-head">
+        <p class="eyebrow">Good to know</p>
+        <h2>Questions, <span class="red">answered.</span></h2>
+        <p class="muted">Anything else? Call us on <a id="faqPhone" href="#"></a> and we'll sort it out.</p>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>Where do you deliver, and how long does it take?</summary>
+          <p>We deliver within 3 km of the restaurant. Most orders arrive in 30–40 minutes; on Friday and Saturday evenings give us a little longer. Pickup orders are usually ready in about 20 minutes.</p>
+        </details>
+        <details>
+          <summary>How much is delivery?</summary>
+          <p>Delivery is €2.50, and free on orders over €30. There's no minimum order for pickup or dine-in.</p>
+        </details>
+        <details>
+          <summary>How do I pay?</summary>
+          <p>You pay when you get your food: at the door, at the counter or at your table. We take cash and all major cards, including contactless.</p>
+        </details>
+        <details>
+          <summary>Do you have vegetarian, vegan or gluten-free options?</summary>
+          <p>Yes. Look for the <span class="diet-badge veg">Veg</span> and <span class="diet-badge vegan">Vegan</span> labels on the menu, or use the filters. Any pizza can be made on a gluten-free base for €2 extra. It's baked in the same oven, so we can't promise it's free of traces.</p>
+        </details>
+        <details>
+          <summary>What about allergies?</summary>
+          <p>Our kitchen handles gluten, milk, nuts (in the pesto), eggs and fish. Write any allergy in the order notes at checkout, or tell your server, and we'll talk you through what's safe.</p>
+        </details>
+        <details>
+          <summary>Can I book a table for a group?</summary>
+          <p>Walk-ins are always welcome. For groups of 6 or more, call us a day ahead and we'll keep a table ready.</p>
+        </details>
       </div>
     </section>
 

@@ -80,8 +80,8 @@ p { margin: 0 0 1em; }
 .logo span { color: var(--red); }
 .logo .logo-word { color: inherit; }
 .logo .logo-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: var(--on-gold); font-size: 17px; }
-.nav-links { display: flex; gap: 32px; margin-right: auto; }
-.nav-links a { text-decoration: none; font-weight: 500; font-size: 15px; opacity: .85; }
+.nav-links { display: flex; gap: clamp(20px, 2.2vw, 32px); margin-right: auto; }
+.nav-links a { white-space: nowrap; text-decoration: none; font-weight: 500; font-size: 15px; opacity: .85; }
 .nav-links a:hover { opacity: 1; color: var(--gold); }
 /* Open / closed badge next to the logo */
 .open-badge {
@@ -586,7 +586,7 @@ p { margin: 0 0 1em; }
   .builder { grid-template-columns: 1fr 1fr; }
   .table { grid-column: 1 / -1; order: -1; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .nav { gap: 10px; }
   .nav-toggle { display: inline-flex; }
   .nav-links {
@@ -597,6 +597,8 @@ p { margin: 0 0 1em; }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 14px 0; font-size: 18px; border-bottom: 1px solid var(--line); }
   .nav-links a:last-child { border-bottom: 0; }
+}
+@media (max-width: 900px) {
   .story, .visit { grid-template-columns: 1fr; }
   .menu-grid, .review-grid { grid-template-columns: 1fr 1fr; }
   .section-head { flex-direction: column; align-items: start; }
@@ -728,4 +730,65 @@ p { margin: 0 0 1em; }
 @media (max-width: 560px) {
   .choice-grid, .choice-grid.three, .field-grid, .done-meta { grid-template-columns: 1fr; }
   .field.span-2 { grid-column: auto; }
+}
+
+/* ================= Diet labels & menu filters ================= */
+.menu-card[hidden] { display: none; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.diet-badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; border: 1px solid currentColor; line-height: 1.4; }
+.diet-badge::before, .diet-dot { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.diet-badge.veg, .diet-dot.veg { color: #8fbf5a; }
+.diet-badge.vegan, .diet-dot.vegan { color: #5fc29a; }
+.diet-badge.spicy, .diet-dot.spicy { color: #e8734f; }
+.diet-badge.meat, .diet-dot.meat { color: #c9a27a; }
+.diet-dot { display: inline-block; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -20px 0 32px; }
+.filter { display: inline-flex; align-items: center; gap: 8px; font: 700 14px/1 var(--body); color: var(--text-2); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 16px; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.filter:hover { border-color: var(--text-2); color: var(--text); }
+.filter[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.filter[aria-pressed="true"] .diet-dot { background: var(--on-gold); }
+.filter-note { margin-left: auto; }
+.filter-empty { text-align: center; margin: 24px 0 0; }
+
+/* ================= Sides, desserts & drinks ================= */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -20px 0 28px; overflow-x: auto; }
+.tab { font: 700 15px/1 var(--body); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 14px 18px 13px; cursor: pointer; white-space: nowrap; transition: color .15s, border-color .15s; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--gold); }
+.extras-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.extra { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; animation: fade .25s; transition: border-color .15s; }
+.extra:hover { border-color: rgba(212,162,76,.35); }
+.extra img { width: 56px; height: 56px; border-radius: 50%; }
+.extra-text { display: grid; gap: 6px; }
+.extra header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.extra h3 { font-size: 24px; }
+.extra .price { font-family: var(--mono); font-size: 15px; color: var(--gold); white-space: nowrap; }
+.extra p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.add-round { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--gold); color: var(--on-gold); font: 700 22px/1 var(--body); cursor: pointer; align-self: center; transition: background .15s, transform .15s; }
+.add-round:hover { background: var(--gold-2); }
+.add-round:active { transform: scale(.92); }
+
+/* ================= FAQ ================= */
+.faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; align-items: start; }
+.faq-head h2 { margin-bottom: 20px; }
+.faq-head a { color: var(--gold); }
+.faq-list { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; font-weight: 700; font-size: 18px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: var(--gold); font-weight: 500; font-size: 20px; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq summary:hover { color: var(--gold-2); }
+.faq details p { color: var(--text-2); margin: -6px 0 22px; max-width: 40em; }
+.faq .diet-badge { vertical-align: 1px; }
+
+@media (max-width: 900px) {
+  .faq { grid-template-columns: 1fr; gap: 28px; }
+  .extras-grid { grid-template-columns: 1fr; }
+  .filter-note { margin-left: 0; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .extra { grid-template-columns: 44px 1fr auto; gap: 12px; padding: 16px; }
+  .extra img { width: 44px; height: 44px; }
+  .extra h3 { font-size: 20px; }
 }

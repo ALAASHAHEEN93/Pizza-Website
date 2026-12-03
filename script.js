@@ -35,27 +35,64 @@ const TOPPINGS = {
 
 // Signature pizzas: used by the hero carousel, the menu, and "Customize" presets for the builder
 const SIGNATURES = [
-  { id: "margherita", name: "Margherita", price: 12, img: "images/margherita.jpg", zoom: 1.1, tag: "The classic",
+  { id: "margherita", diet: ["veg"], name: "Margherita", price: 12, img: "images/margherita.jpg", zoom: 1.1, tag: "The classic",
     desc: "San Marzano tomatoes, fior di latte and fresh basil on a blistered, wood-fired crust.",
     chips: ["San Marzano tomatoes", "Fior di latte", "Basil"], sauce: "marinara", toppings: { mozzarella: 10, tomato: 5, basil: 7 } },
-  { id: "diavola", name: "Diavola", price: 14, img: "images/diavola.jpg", tag: "Spicy",
+  { id: "diavola", diet: ["spicy","meat"], name: "Diavola", price: 14, img: "images/diavola.jpg", tag: "Spicy",
     desc: "Spicy salami that crisps into little cups, over tomato and melted mozzarella.",
     chips: ["Spicy salami", "Mozzarella", "Chili oil"], sauce: "marinara", toppings: { mozzarella: 6, pepperoni: 16 } },
-  { id: "verde", name: "Verde", price: 15, img: "images/verde.jpg", tag: "Veggie",
+  { id: "verde", diet: ["veg"], name: "Verde", price: 15, img: "images/verde.jpg", tag: "Veggie",
     desc: "Garlic cream, wilted greens and spoonfuls of fresh ricotta. Creamy, green, a little smoky.",
     chips: ["Garlic cream", "Greens", "Ricotta"], sauce: "garlic", toppings: { basil: 12, mozzarella: 9 } },
-  { id: "napoletana", name: "Napoletana", price: 13, img: "images/rustica.jpg", tag: "Neapolitan",
+  { id: "napoletana", diet: ["veg"], name: "Napoletana", price: 13, img: "images/rustica.jpg", tag: "Neapolitan",
     desc: "Our 48-hour dough at its most honest: crushed tomato, mozzarella and basil on a leopard-spotted crust.",
     chips: ["Crushed tomato", "Mozzarella", "Basil", "Olive oil"], sauce: "marinara", toppings: { mozzarella: 8, basil: 5 } },
-  { id: "capricciosa", name: "Capricciosa", price: 16, img: "images/capricciosa.jpg", tag: "House fave",
+  { id: "capricciosa", diet: ["meat"], name: "Capricciosa", price: 16, img: "images/capricciosa.jpg", tag: "House fave",
     desc: "Ham, mushrooms, black olives and peppers. Something for everyone at the table.",
     chips: ["Ham", "Mushrooms", "Olives", "Peppers"], sauce: "marinara", toppings: { pepperoni: 6, mushroom: 8, olives: 9, peppers: 6 } },
 ];
 
+// Labels shown on menu cards; the pizza filters use the same keys
+const DIET = {
+  veg: { label: "Veg", title: "Vegetarian" },
+  vegan: { label: "Vegan", title: "Vegan" },
+  spicy: { label: "Spicy", title: "Spicy" },
+  meat: { label: "Meat", title: "Contains meat" },
+};
+
+// Sides, desserts and drinks. `mark` is the letter drawn on the round thumbnail
+const EXTRAS = {
+  sides: [
+    { id: "garlic-bread", name: "Garlic bread", price: 5, mark: "G", diet: ["veg"], desc: "Our pizza dough, garlic butter, parsley, sea salt. Straight from the oven." },
+    { id: "garlic-bread-cheese", name: "Cheesy garlic bread", price: 6.5, mark: "G", diet: ["veg"], desc: "The same, under a blanket of melted mozzarella." },
+    { id: "burrata", name: "Burrata & tomatoes", price: 9, mark: "B", diet: ["veg"], desc: "Creamy burrata, cherry tomatoes, basil oil and warm bread." },
+    { id: "rocket-salad", name: "Rocket salad", price: 6, mark: "R", diet: ["vegan"], desc: "Rocket, cherry tomatoes, toasted pine nuts, lemon and olive oil." },
+    { id: "wings", name: "Wood-fired wings", price: 8.5, mark: "W", diet: ["spicy", "meat"], desc: "Six wings roasted in the oven, tossed in chili honey." },
+    { id: "olives", name: "Warm olives", price: 4, mark: "O", diet: ["vegan"], desc: "Mixed olives warmed with orange peel, garlic and rosemary." },
+  ],
+  desserts: [
+    { id: "tiramisu", name: "Tiramisù", price: 6, mark: "T", diet: ["veg"], desc: "Made every morning with mascarpone, espresso and a little marsala." },
+    { id: "nutella-calzone", name: "Nutella calzone", price: 7, mark: "N", diet: ["veg"], desc: "A small folded pizza filled with Nutella and dusted with sugar. Share it, or don't." },
+    { id: "panna-cotta", name: "Panna cotta", price: 5.5, mark: "P", diet: ["veg"], desc: "Vanilla panna cotta with a sour cherry compote." },
+    { id: "gelato", name: "Gelato, 2 scoops", price: 4.5, mark: "G", diet: ["veg"], desc: "Pistachio, fior di latte or dark chocolate. Ask for a vegan sorbet." },
+  ],
+  drinks: [
+    { id: "lemonade", name: "House lemonade", price: 3.5, mark: "L", diet: ["vegan"], desc: "Fresh lemons, a little mint, lightly sweet. 400 ml." },
+    { id: "cola", name: "Cola", price: 2.5, mark: "C", diet: ["vegan"], desc: "Regular or zero, 330 ml can." },
+    { id: "sparkling-water", name: "Sparkling water", price: 2, mark: "W", diet: ["vegan"], desc: "500 ml bottle." },
+    { id: "chinotto", name: "Chinotto", price: 3, mark: "C", diet: ["vegan"], desc: "Bittersweet Italian citrus soda, 275 ml." },
+    { id: "peroni", name: "Peroni", price: 4.5, mark: "P", diet: [], desc: "Italian lager, 330 ml. 18+ only, ID checked on delivery." },
+    { id: "red-wine", name: "House red, glass", price: 5.5, mark: "V", diet: ["vegan"], desc: "Montepulciano d'Abruzzo, 150 ml. 18+ only." },
+  ],
+};
 
 // ---------- Helpers ----------
 const $ = (s, el = document) => el.querySelector(s);
 const euro = (n) => "€" + n.toFixed(2);
+const dietBadges = (diet = []) => diet.map((d) => `<span class="diet-badge ${d}" title="${DIET[d].title}">${DIET[d].label}</span>`).join("");
+// Round thumbnail for items without a photo, as an image so the cart and checkout can show it like any other
+const markImg = (letter) => "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#2e2924"/><circle cx="28" cy="28" r="24" fill="none" stroke="#d4a24c" stroke-opacity=".45"/><text x="28" y="37" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="#d4a24c">${letter}</text></svg>`);
 const svgFor = (type, v = 0) => `<img src="images/toppings/${type}-${v % TOPPINGS[type].variants}.png" alt="" draggable="false" />`;
 
 // Seeded RNG so menu pizzas look the same on every load
@@ -257,9 +294,10 @@ function initMenu() {
   for (const sig of SIGNATURES) {
     const card = document.createElement("article");
     card.className = "menu-card";
+    card.dataset.diet = sig.diet.join(" ");
     card.innerHTML = `
       <img class="photo" style="--z:${sig.zoom || 1}" src="${sig.img}" alt="${sig.name} pizza" loading="lazy" />
-      <span class="tag">${sig.tag}</span>
+      <div class="card-tags"><span class="tag">${sig.tag}</span>${dietBadges(sig.diet)}</div>
       <header><h3>${sig.name}</h3><span class="price">${euro(sig.price)}</span></header>
       <p>${sig.desc}</p>
       <div class="card-actions">
@@ -284,6 +322,64 @@ function initMenu() {
     const btn = e.target.closest("[data-sig]");
     if (btn) customize(SIGNATURES.find((s) => s.id === btn.dataset.sig));
   });
+}
+
+// Pizza filters: hide cards that don't carry the chosen label (the build-your-own card always stays)
+function initFilters() {
+  const bar = $("#menuFilters");
+  bar.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn) return;
+    const f = btn.dataset.filter;
+    bar.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    let shown = 0;
+    document.querySelectorAll("#menuGrid .menu-card:not(.byo)").forEach((card) => {
+      const match = f === "all" || card.dataset.diet.split(" ").includes(f);
+      card.hidden = !match;
+      shown += match;
+    });
+    $("#menuEmpty").hidden = shown > 0;
+  });
+}
+
+// ---------- Sides, desserts & drinks ----------
+function initExtras() {
+  const panel = $("#extrasPanel");
+  const tabs = [...document.querySelectorAll("#sides [role=tab]")];
+  const show = (tab, focus) => {
+    tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    panel.setAttribute("aria-labelledby", tab.id);
+    panel.innerHTML = EXTRAS[tab.dataset.cat].map((x) => `
+      <li class="extra">
+        <img src="${markImg(x.mark)}" alt="" />
+        <div class="extra-text">
+          <header><h3>${x.name}</h3><span class="price">${euro(x.price)}</span></header>
+          <p>${x.desc}</p>
+          ${x.diet.length ? `<div class="card-tags">${dietBadges(x.diet)}</div>` : ""}
+        </div>
+        <button class="add-round" data-extra="${tab.dataset.cat}:${x.id}" aria-label="Add ${x.name} to order, ${euro(x.price)}">+</button>
+      </li>`).join("");
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => show(t)));
+  // Arrow keys move between tabs
+  $("#sides [role=tablist]").addEventListener("keydown", (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const n = tabs.length;
+    const next = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + n) % n;
+    show(tabs[next], true);
+  });
+  panel.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-extra]");
+    if (!btn) return;
+    const [cat, id] = btn.dataset.extra.split(":");
+    const x = EXTRAS[cat].find((it) => it.id === id);
+    addToCart({ key: "x-" + x.id, name: x.name, detail: x.desc.split(".")[0], price: x.price, img: markImg(x.mark) });
+    toast(`${x.name} added to your order`);
+  });
+  show(tabs[0]);
 }
 
 function customize(sig) {
@@ -729,6 +825,9 @@ function initVisitInfo() {
   const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   $("#visitAddress").innerHTML = `${esc(RESTAURANT.street)}<br />${esc(RESTAURANT.city)}`;
   $("#visitHours").innerHTML = hoursLines().map(esc).join("<br />");
+  const faqPhone = $("#faqPhone");
+  faqPhone.href = "tel:" + RESTAURANT.phone.replace(/[^\d+]/g, "");
+  faqPhone.textContent = RESTAURANT.phone;
   $("#visitContact").innerHTML = `<a href="tel:${RESTAURANT.phone.replace(/[^\d+]/g, "")}">${esc(RESTAURANT.phone)}</a><br />
     <a href="mailto:${esc(RESTAURANT.email)}">${esc(RESTAURANT.email)}</a>`;
 }
@@ -765,6 +864,8 @@ updateOpenBadge();
 setInterval(updateOpenBadge, 60_000);
 initHero();
 initMenu();
+initFilters();
+initExtras();
 renderToppingPalette();
 renderAll();
 renderCart();
