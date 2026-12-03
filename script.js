@@ -691,7 +691,45 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
 }
 
+// ---------- Restaurant details (from restaurant.js) ----------
+function initVisitInfo() {
+  const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  $("#visitAddress").innerHTML = `${esc(RESTAURANT.street)}<br />${esc(RESTAURANT.city)}`;
+  $("#visitHours").innerHTML = hoursLines().map(esc).join("<br />");
+  $("#visitContact").innerHTML = `<a href="tel:${RESTAURANT.phone.replace(/[^\d+]/g, "")}">${esc(RESTAURANT.phone)}</a><br />
+    <a href="mailto:${esc(RESTAURANT.email)}">${esc(RESTAURANT.email)}</a>`;
+}
+
+// "Open now · until 22:00" / "Closed · opens tomorrow 12:00", refreshed every minute
+function updateOpenBadge() {
+  const s = openStatus();
+  const badge = $("#openBadge");
+  badge.hidden = false;
+  badge.classList.toggle("is-open", s.open);
+  badge.innerHTML = s.open
+    ? `<span class="dot" aria-hidden="true"></span>Open<span class="now"> now</span><span class="more"> · until ${s.until}</span>`
+    : `<span class="dot" aria-hidden="true"></span>Closed${s.opensAt ? `<span class="more"> · opens ${s.opensDay} ${s.opensAt}</span>` : ""}`;
+}
+
+// ---------- Mobile nav ----------
+const navToggle = $("#navToggle");
+function setNav(open) {
+  navToggle.setAttribute("aria-expanded", open);
+  $("#navLinks").classList.toggle("open", open);
+}
+navToggle.addEventListener("click", () => setNav(navToggle.getAttribute("aria-expanded") !== "true"));
+$("#navLinks").addEventListener("click", (e) => { if (e.target.closest("a")) setNav(false); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") { setNav(false); navToggle.focus(); }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#navLinks, #navToggle")) setNav(false);
+});
+
 // ---------- Init ----------
+initVisitInfo();
+updateOpenBadge();
+setInterval(updateOpenBadge, 60_000);
 initHero();
 initMenu();
 renderToppingPalette();

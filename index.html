@@ -6,6 +6,15 @@
   <meta name="theme-color" content="#121010" />
   <title>Forno Nero — Wood-fired pizza, built your way</title>
   <meta name="description" content="Wood-fired Neapolitan pizza. Pick a signature pie or build your own, topping by topping." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- Link previews (WhatsApp, Instagram, Facebook, X). Once the site has a domain, make og:image and og:url full https:// addresses. -->
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:site_name" content="Forno Nero" />
+  <meta property="og:title" content="Forno Nero — Wood-fired pizza, built your way" />
+  <meta property="og:description" content="Wood-fired Neapolitan pizza. Pick a signature pie or build your own, topping by topping." />
+  <meta property="og:image" content="images/margherita.jpg" />
+  <meta property="og:image:alt" content="A wood-fired Margherita pizza" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -14,8 +23,10 @@
 <body>
   <!-- ========== NAV ========== -->
   <header class="nav">
-    <a href="#top" class="logo"><span class="logo-mark">F.</span>Forno <span>Nero</span></a>
-    <nav class="nav-links" aria-label="Main">
+    <a href="#top" class="logo" aria-label="Forno Nero, back to top"><span class="logo-mark" aria-hidden="true">F.</span><span class="logo-word">Forno <span>Nero</span></span></a>
+    <a href="#visit" class="open-badge" id="openBadge" hidden></a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks"><span class="bars" aria-hidden="true"></span><span class="label">Menu</span></button>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
       <a href="#menu">Menu</a>
       <a href="#build">Build your own</a>
       <a href="#story">Our oven</a>
@@ -185,9 +196,9 @@
         <a href="#build" class="btn btn-red">Start your order</a>
       </div>
       <dl class="visit-info">
-        <div><dt>Address</dt><dd>12 Oven Street<br />Your City</dd></div>
-        <div><dt>Hours</dt><dd>Tue–Thu 12:00–22:00<br />Fri–Sat 12:00–23:30<br />Sun 13:00–21:00 · Mon closed</dd></div>
-        <div><dt>Contact</dt><dd>+00 123 456 789<br />hello@forno-nero.example</dd></div>
+        <div><dt>Address</dt><dd id="visitAddress"></dd></div>
+        <div><dt>Hours</dt><dd id="visitHours"></dd></div>
+        <div><dt>Contact</dt><dd id="visitContact"></dd></div>
       </dl>
     </section>
   </main>
@@ -214,6 +225,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="restaurant.js"></script>
   <script src="pizza-art.js"></script>
   <script src="script.js"></script>
 </body>

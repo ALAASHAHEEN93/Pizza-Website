@@ -7,13 +7,10 @@ const CART_KEY = "forno-nero-cart";
 const DELIVERY_FEE = 2.5;
 const FREE_DELIVERY_FROM = 30;
 const PICKUP_MIN = 20, DELIVERY_MIN = 35;
-const ADDRESS = "12 Oven Street, Your City";
+const ADDRESS = RESTAURANT.address;
 
-// Opening hours per weekday (0 = Sunday), in minutes from midnight
-const HOURS = {
-  0: [13 * 60, 21 * 60], 1: null, 2: [12 * 60, 22 * 60], 3: [12 * 60, 22 * 60],
-  4: [12 * 60, 22 * 60], 5: [12 * 60, 23 * 60 + 30], 6: [12 * 60, 23 * 60 + 30],
-};
+// Opening hours in minutes from midnight, from restaurant.js
+const HOURS = RESTAURANT.minutes;
 
 const $ = (s, el = document) => el.querySelector(s);
 const euro = (n) => "€" + n.toFixed(2);

@@ -78,10 +78,40 @@ p { margin: 0 0 1em; }
 }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 24px; letter-spacing: .02em; text-decoration: none; text-transform: uppercase; }
 .logo span { color: var(--red); }
+.logo .logo-word { color: inherit; }
 .logo .logo-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: var(--on-gold); font-size: 17px; }
-.nav-links { display: flex; gap: 32px; }
+.nav-links { display: flex; gap: 32px; margin-right: auto; }
 .nav-links a { text-decoration: none; font-weight: 500; font-size: 15px; opacity: .85; }
 .nav-links a:hover { opacity: 1; color: var(--gold); }
+/* Open / closed badge next to the logo */
+.open-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-right: auto;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  font: 500 13px var(--body); color: var(--text-2); text-decoration: none; white-space: nowrap;
+}
+.open-badge[hidden] { display: none; }
+.open-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.open-badge.is-open { color: var(--text); }
+.open-badge.is-open .dot { background: #6fbf73; box-shadow: 0 0 0 3px rgba(111,191,115,.2); }
+.open-badge:hover { border-color: var(--gold); }
+
+/* Menu button: only on narrow screens, where the links collapse into a dropdown */
+.nav-toggle {
+  display: none; align-items: center; gap: 10px; padding: 9px 14px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: transparent;
+  color: var(--text); font: 700 14px var(--body); cursor: pointer;
+}
+.nav-toggle .bars, .nav-toggle .bars::before, .nav-toggle .bars::after {
+  display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s, background .2s;
+}
+.nav-toggle .bars { position: relative; }
+.nav-toggle .bars::before, .nav-toggle .bars::after { content: ""; position: absolute; left: 0; }
+.nav-toggle .bars::before { top: -5px; }
+.nav-toggle .bars::after { top: 5px; }
+.nav-toggle[aria-expanded="true"] .bars { background: transparent; }
+.nav-toggle[aria-expanded="true"] .bars::before { transform: translateY(5px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .bars::after { transform: translateY(-5px) rotate(-45deg); }
+
 .cart-btn {
   display: inline-flex; align-items: center; gap: 10px; padding: 9px 10px 9px 18px;
   border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: transparent;
@@ -556,7 +586,16 @@ p { margin: 0 0 1em; }
   .table { grid-column: 1 / -1; order: -1; }
 }
 @media (max-width: 900px) {
-  .nav-links { display: none; }
+  .nav { gap: 10px; }
+  .nav-toggle { display: inline-flex; }
+  .nav-links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0; padding: 8px clamp(20px, 3vw, 40px) 16px;
+    background: rgba(18,16,16,.97); border-bottom: 1px solid var(--line);
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 14px 0; font-size: 18px; border-bottom: 1px solid var(--line); }
+  .nav-links a:last-child { border-bottom: 0; }
   .story, .visit { grid-template-columns: 1fr; }
   .menu-grid, .review-grid { grid-template-columns: 1fr 1fr; }
   .section-head { flex-direction: column; align-items: start; }
@@ -575,6 +614,14 @@ p { margin: 0 0 1em; }
   .topping-grid { grid-template-columns: repeat(4, 1fr); }
   .topping span.name { font-size: 11px; }
   .cart-btn { padding-left: 14px; }
+  .open-badge .more { display: none; }
+  .nav-toggle { padding: 9px 12px; }
+}
+@media (max-width: 480px) {
+  /* tight phone header: gold mark only, short badge, icon-only menu button */
+  .logo .logo-word, .open-badge .now { display: none; }
+  .nav-toggle { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .nav-toggle .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
