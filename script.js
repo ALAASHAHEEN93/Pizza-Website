@@ -843,6 +843,45 @@ function updateOpenBadge() {
     : `<span class="dot" aria-hidden="true"></span>Closed${s.opensAt ? `<span class="more"> · opens ${s.opensDay} ${s.opensAt}</span>` : ""}`;
 }
 
+// ---------- Footer: hours with today marked, contact, embers, wordmark glow ----------
+function initFooter() {
+  const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const today = new Date().getDay();
+  $("#footHours").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => {
+    const h = RESTAURANT.hours[d];
+    return `<li class="${d === today ? "is-today" : ""}"><span>${DAY_SHORT[d]}${d === today ? " <em>today</em>" : ""}</span><span>${h ? `${h[0]}–${h[1]}` : "Closed"}</span></li>`;
+  }).join("");
+  const tel = RESTAURANT.phone.replace(/[^\d+]/g, "");
+  $("#footContact").innerHTML = `${esc(RESTAURANT.street)}<br />${esc(RESTAURANT.city)}<br /><br />
+    <a href="tel:${tel}">${esc(RESTAURANT.phone)}</a><br /><a href="mailto:${esc(RESTAURANT.email)}">${esc(RESTAURANT.email)}</a>`;
+
+  // Sparks drifting up from the bottom of the footer (desktop only, see CSS)
+  const embers = $("#embers");
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement("i");
+    s.style.cssText = `left:${Math.random() * 100}%;--d:${6 + Math.random() * 7}s;--delay:${-Math.random() * 12}s;--x:${(Math.random() - 0.5) * 120}px;--s:${2 + Math.random() * 4}px`;
+    embers.append(s);
+  }
+
+  // The giant wordmark lights up like coals where the pointer is
+  const footer = $("#siteFooter"), word = $("#footerWord");
+  footer.addEventListener("pointermove", (e) => {
+    const r = word.getBoundingClientRect();
+    word.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    word.style.setProperty("--my", `${e.clientY - r.top}px`);
+    word.classList.add("lit");
+  });
+  footer.addEventListener("pointerleave", () => word.classList.remove("lit"));
+}
+function updateFooterStatus() {
+  const s = openStatus();
+  const el = $("#footStatus");
+  el.classList.toggle("is-open", s.open);
+  el.innerHTML = s.open
+    ? `<span class="dot" aria-hidden="true"></span>Open now · until ${s.until}`
+    : `<span class="dot" aria-hidden="true"></span>Closed${s.opensAt ? ` · opens ${s.opensDay} ${s.opensAt}` : ""}`;
+}
+
 // ---------- Mobile nav ----------
 const navToggle = $("#navToggle");
 function setNav(open) {
@@ -862,6 +901,9 @@ document.addEventListener("click", (e) => {
 initVisitInfo();
 updateOpenBadge();
 setInterval(updateOpenBadge, 60_000);
+initFooter();
+updateFooterStatus();
+setInterval(updateFooterStatus, 60_000);
 
 // "Track order · 12 min" in the nav while an order placed here is still on its way
 function updateTrackPill() {

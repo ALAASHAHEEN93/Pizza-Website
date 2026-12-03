@@ -19,8 +19,51 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <!-- Phone splash: shown once per visit, decided before first paint -->
+  <script>
+    try {
+      if (matchMedia("(max-width: 760px)").matches && !sessionStorage.getItem("fn-splash")) document.documentElement.classList.add("splash-on");
+    } catch (e) {}
+  </script>
 </head>
 <body>
+  <!-- ========== SPLASH (phones, first visit of the session) ========== -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-glow"></div>
+    <div class="splash-peel">
+      <div class="splash-pizza"><img src="images/margherita.jpg" alt="" /></div>
+    </div>
+    <p class="splash-logo">Forno <span>Nero</span></p>
+    <p class="splash-tag">Wood-fired · built your way</p>
+    <div class="splash-meter"><span class="splash-fill" id="splashFill"></span></div>
+    <p class="splash-temp"><b id="splashTemp">20</b>°C · firing the oven</p>
+    <p class="splash-skip">Tap to skip</p>
+  </div>
+  <script>
+    (function () {
+      var root = document.documentElement, el = document.getElementById("splash");
+      if (!root.classList.contains("splash-on")) { el.remove(); return; }
+      try { sessionStorage.setItem("fn-splash", "1"); } catch (e) {}
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var MIN = reduce ? 500 : 1900, start = performance.now(), loaded = false, done = false;
+      var temp = document.getElementById("splashTemp"), fill = document.getElementById("splashFill");
+      (function tick(now) {
+        var k = Math.min(1, (now - start) / MIN), e = 1 - Math.pow(1 - k, 3);
+        temp.textContent = Math.round(20 + e * 465);
+        fill.style.transform = "scaleX(" + e + ")";
+        if (k < 1) requestAnimationFrame(tick); else if (loaded) close();
+      })(start);
+      function close() {
+        if (done) return; done = true;
+        el.classList.add("is-out");
+        root.classList.remove("splash-on");
+        setTimeout(function () { el.remove(); }, 700);
+      }
+      addEventListener("load", function () { loaded = true; if (performance.now() - start >= MIN) close(); });
+      el.addEventListener("click", close);
+      setTimeout(close, 4500); // never hold anyone longer than this
+    })();
+  </script>
   <!-- ========== NAV ========== -->
   <header class="nav">
     <a href="#top" class="logo" aria-label="Forno Nero, back to top"><span class="logo-mark" aria-hidden="true">F.</span><span class="logo-word">Forno <span>Nero</span></span></a>
@@ -263,9 +306,48 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <span class="logo">FORNO<span>NERO</span></span>
-    <span class="muted">© 2026 Forno Nero. Made with fire.</span>
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer" id="siteFooter">
+    <div class="embers" id="embers" aria-hidden="true"></div>
+    <div class="footer-top">
+      <div class="footer-cta">
+        <p class="eyebrow">The oven's at 485°C</p>
+        <h2>Still <span class="red">hungry?</span></h2>
+        <p class="muted">Ninety seconds in the fire and it's yours. Pick a signature or build one from scratch.</p>
+        <div class="footer-actions">
+          <a href="#build" class="btn btn-red">Build a pizza</a>
+          <a href="#menu" class="link-arrow">See the signatures <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <nav class="footer-col" aria-label="Footer">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="#menu">Signature pizzas</a></li>
+          <li><a href="#build">Build your own</a></li>
+          <li><a href="#sides">Sides &amp; drinks</a></li>
+          <li><a href="#story">Our oven</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="order.html">Track an order</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h3>Hours</h3>
+        <p class="footer-status" id="footStatus"></p>
+        <ul class="footer-hours" id="footHours"></ul>
+      </div>
+      <div class="footer-col">
+        <h3>Find us</h3>
+        <address id="footContact"></address>
+      </div>
+    </div>
+
+    <div class="footer-word" id="footerWord" aria-hidden="true"><span>Forno</span><span>Nero</span></div>
+
+    <div class="footer-bar">
+      <span class="muted">© 2026 Forno Nero. Made with fire.</span>
+      <span class="footer-ticker mono" aria-hidden="true">Oak · 485°C · 90 seconds · Type 00 · San Marzano</span>
+      <a href="#top" class="to-top"><span aria-hidden="true">↑</span> Back to the top</a>
+    </div>
   </footer>
 
   <!-- ========== ORDER DRAWER ========== -->
